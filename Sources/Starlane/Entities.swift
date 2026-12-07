@@ -974,8 +974,28 @@ struct Player: Codable {
     /// Modular hangar loadout (part slot → part id). Optional for old saves.
     var shipDesignLoadout: [String: String]? = nil
     var shipDesignName: String? = nil
+    /// Hangar fit per career (`PlayerShipClass.rawValue` → slot → part id).
+    var careerLoadouts: [String: [String: String]]? = nil
     /// Part IDs purchased in the hangar (re-equip free). Optional for old saves.
     var ownedShipParts: Set<String>? = nil
+    /// Utility bays installed on the ship. Nil on older saves means the one free bay.
+    var utilityBayCount: Int? = nil
+    /// Modules in utility bays after the first. Nil on older saves.
+    var extraUtilityLoadout: [String]? = nil
+    /// Extra utility modules remembered per career (`PlayerShipClass.rawValue`).
+    var careerExtraUtilities: [String: [String]]? = nil
+    /// Primary hardpoints installed. Nil on older saves means the one free hardpoint.
+    var primaryHardpointCount: Int? = nil
+    /// Secondary bays installed. Nil on older saves means the one free bay.
+    var secondaryHardpointCount: Int? = nil
+    /// Primary guns after the first hardpoint. Nil on older saves.
+    var extraPrimaryLoadout: [String]? = nil
+    /// Secondary weapons after the first bay. Nil on older saves.
+    var extraSecondaryLoadout: [String]? = nil
+    /// Extra primary guns remembered per career.
+    var careerExtraPrimaries: [String: [String]]? = nil
+    /// Extra secondary weapons remembered per career.
+    var careerExtraSecondaries: [String: [String]]? = nil
     var missionsCompleted: Int = 0
     var discoveryCreditsEarned: Int = 0
     /// Campaign stage 0...3 active, 4 = complete.
@@ -1160,7 +1180,21 @@ struct Player: Codable {
         }
     }
 
-    /// Fill defaults for optional fields omitted by older save files.
+    /// Installed utility bays, at least the free one and never past the hangar cap.
+    var utilityBayCountClamped: Int {
+        min(PartsCatalog.maxUtilityBays, max(1, utilityBayCount ?? 1))
+    }
+
+    /// Installed primary hardpoints. Nil on an older save is the one free mount.
+    var primaryHardpointCountClamped: Int {
+        min(PartsCatalog.maxPrimaryHardpoints, max(1, primaryHardpointCount ?? 1))
+    }
+
+    /// Installed secondary bays. Nil on an older save is the one free mount.
+    var secondaryHardpointCountClamped: Int {
+        min(PartsCatalog.maxSecondaryHardpoints, max(1, secondaryHardpointCount ?? 1))
+    }
+
     /// Active modular design (from hangar or class preset).
     var shipDesign: ShipDesign {
         get {
@@ -1170,6 +1204,9 @@ struct Player: Codable {
                 for (k, v) in raw {
                     if let slot = PartSlot(rawValue: k) { d.loadout[slot] = v }
                 }
+                d.extraUtilities = extraUtilityLoadout ?? []
+                d.extraPrimaries = extraPrimaryLoadout ?? []
+                d.extraSecondaries = extraSecondaryLoadout ?? []
                 return d
             }
             return ShipDesign.preset(for: shipClass, paint: paintJob)
@@ -1179,10 +1216,92 @@ struct Player: Codable {
             var raw: [String: String] = [:]
             for (slot, id) in newValue.loadout { raw[slot.rawValue] = id }
             shipDesignLoadout = raw
+            extraUtilityLoadout = newValue.extraUtilities
+            extraPrimaryLoadout = newValue.extraPrimaries
+            extraSecondaryLoadout = newValue.extraSecondaries
             newValue.saveForStarlane()
         }
     }
 
+    /// Remember the fit on the career that is active right now.
+    mutating func rememberCareerLoadout() {
+        var fits = careerLoadouts ?? [:]
+        var raw: [String: String] = [:]
+        for (slot, id) in shipDesign.loadout {
+            raw[slot.rawValue] = id
+        }
+        fits[shipClass.rawValue] = raw
+        careerLoadouts = fits
+        var extras = careerExtraUtilities ?? [:]
+        extras[shipClass.rawValue] = shipDesign.extraUtilities
+        careerExtraUtilities = extras
+        var primaries = careerExtraPrimaries ?? [:]
+        primaries[shipClass.rawValue] = shipDesign.extraPrimaries
+        careerExtraPrimaries = primaries
+        var secondaries = careerExtraSecondaries ?? [:]
+        secondaries[shipClass.rawValue] = shipDesign.extraSecondaries
+        careerExtraSecondaries = secondaries
+    }
+
+    /// Fit stored for `choice`, or that career's starter preset.
+    func designForCareer(_ choice: PlayerShipClass) -> ShipDesign {
+        let preset = ShipDesign.preset(for: choice, paint: paintJob)
+        var presetRaw: [String: String] = [:]
+        for (slot, id) in preset.loadout {
+            presetRaw[slot.rawValue] = id
+        }
+        let fitted = ContractRules.fit(
+            saved: careerLoadouts?[choice.rawValue],
+            preset: presetRaw,
+            owned: ownedShipParts ?? [],
+            free: ShipDesign.freeStarterPartIDs
+        )
+        var design = preset
+        design.name = choice.displayName
+        for (key, id) in fitted {
+            if let slot = PartSlot(rawValue: key) {
+                design.loadout[slot] = id
+            }
+        }
+        let owned = (ownedShipParts ?? []).union(ShipDesign.freeStarterPartIDs)
+        design.extraUtilities = PartsCatalog.utilityExtras(
+            saved: careerExtraUtilities?[choice.rawValue],
+            bayCount: utilityBayCountClamped,
+            owned: owned
+        )
+        design.extraPrimaries = PartsCatalog.hardpointExtras(
+            saved: careerExtraPrimaries?[choice.rawValue],
+            count: primaryHardpointCountClamped,
+            owned: owned,
+            emptyID: "wpn_none",
+            cap: PartsCatalog.maxPrimaryHardpoints
+        )
+        design.extraSecondaries = PartsCatalog.hardpointExtras(
+            saved: careerExtraSecondaries?[choice.rawValue],
+            count: secondaryHardpointCountClamped,
+            owned: owned,
+            emptyID: "sec_none",
+            cap: PartsCatalog.maxSecondaryHardpoints
+        )
+        return design
+    }
+
+    /// Hold size for a career, using the same Mk and blueprint rules as the live ship.
+    func cargoCapacity(forCareer choice: PlayerShipClass) -> Float {
+        var cap: Float = 40 + Float(cargoLevel - 1) * 20
+        switch choice {
+        case .hybrid:
+            break
+        case .freighter:
+            cap *= 1.75
+        case .interceptor:
+            cap *= 0.5
+        }
+        if unlockedBlueprints.contains(.expandedHold) { cap += 20 }
+        return cap
+    }
+
+    /// Fill defaults for optional fields omitted by older save files.
     mutating func normalizeSaveDefaults() {
         if mines == nil { mines = min(3, maxMinesForClass) }
         if countermeasures == nil { countermeasures = min(3, maxCMForClass) }
@@ -1227,14 +1346,36 @@ struct Player: Codable {
            ownedShipParts?.contains(wid) != true {
             shipDesignLoadout?[PartSlot.weapon.rawValue] = "wpn_laser"
         }
+        let ownedNow = ownedShipParts ?? []
+        if let extras = extraPrimaryLoadout {
+            extraPrimaryLoadout = extras.filter { id in
+                id != "wpn_none"
+                    && (!ShipDesign.purchasablePrimaryWeaponIDs.contains(id) || ownedNow.contains(id))
+            }
+        }
+        if let extras = extraSecondaryLoadout {
+            extraSecondaryLoadout = extras.filter { id in
+                id != "sec_none" && (ownedNow.contains(id) || ShipDesign.freeStarterPartIDs.contains(id))
+            }
+        }
     }
 
-    /// Currently fitted hangar primary weapon part (nil if unarmed).
+    /// First mounted primary, including one the pilot has not paid for yet.
     var hangarPrimaryWeapon: ShipPart? {
-        guard let id = shipDesign.loadout[.weapon],
-              let p = PartsCatalog.part(id: id),
-              p.weaponType != .none else { return nil }
-        return p
+        shipDesign.fittedPrimaryParts().first
+    }
+
+    /// Primaries that can fire. An unpaid premium gun is left out.
+    var combatPrimaries: [ShipPart] {
+        shipDesign.fittedPrimaryParts().filter { part in
+            !ShipDesign.purchasablePrimaryWeaponIDs.contains(part.id)
+                || ownedShipParts?.contains(part.id) == true
+        }
+    }
+
+    /// Owned secondaries that can fire together.
+    var combatSecondaries: [ShipPart] {
+        shipDesign.fittedSecondaryParts().filter { ownedShipParts?.contains($0.id) == true }
     }
 
     /// Owned primary weapons available to cycle in flight (always includes free laser if owned).
@@ -1247,12 +1388,9 @@ struct Player: Codable {
         set { secondaryFireMode = newValue }
     }
 
-    /// Fitted & owned hangar secondary, if any.
+    /// First owned hangar secondary, if any bay has one.
     var hangarSecondaryWeapon: ShipPart? {
-        guard let id = shipDesign.loadout[.secondary], id != "sec_none",
-              let p = PartsCatalog.part(id: id), p.weaponType != .none else { return nil }
-        guard ownedShipParts?.contains(id) == true else { return nil }
-        return p
+        combatSecondaries.first
     }
 
     /// Interceptors carry more ordnance; freighters fewer mines but more chaff.
@@ -1772,6 +1910,15 @@ struct LootDrop: Identifiable {
     var life: Float
     /// Soft bob phase for visuals.
     var phase: Float
+    /// Commodity other than the scrap stack. Nil on a plain salvage canister.
+    var commodity: Commodity? = nil
+    var commodityUnits: Int = 0
+    /// Hangar weapon or shield recovered with this canister. Fitted later, at a dock.
+    var partID: String? = nil
+    /// Paid when the wreck's gear was a part the pilot already owns.
+    var bonusCredits: Int = 0
+    /// The hold was already full once. Later tractor passes stay quiet until space opens.
+    var notedHoldFull: Bool = false
 }
 
 // MARK: - In-system navigation
@@ -1783,6 +1930,8 @@ enum NavWaypoint: Equatable {
     case escort
     /// Mission destination station by name (resolved in current system).
     case missionStation(name: String)
+    /// Planet, wreck, or anomaly in the current system.
+    case site(name: String)
 }
 
 // MARK: - Missions
@@ -1792,7 +1941,7 @@ enum MissionKind: Codable, Equatable {
     case delivery(commodity: Commodity, amount: Int, destStation: String, destSystem: String)
     case patrol(kills: Int)
     case explore(system: String)
-    /// Defend named station until capital/assault ends or timer kills reached.
+    /// Kills near the named station, or the capital bound to this defense.
     case stationDefense(stationName: String, system: String, killsNeeded: Int)
     /// Protect a bulk hauler / tanker to a destination station (freelane ambushes apply).
     case escort(destStation: String, destSystem: String, haulerName: String)
@@ -1910,6 +2059,81 @@ struct EnvironmentZone: Identifiable {
         distance(pos, position) <= radius
     }
 
+    /// Shield and hull lost per second at strength 1.
+    /// Tuned for world-scale belts: a stock ship can cross the widest field, and dies if it camps the core.
+    static let radiationDamagePerStrength: Float = 2.2
+
+    static func radiationDamagePerSec(strength: Float) -> Float {
+        radiationDamagePerStrength * max(0, strength)
+    }
+
+    static func radiationSpeedMultiplier(strength: Float) -> Float {
+        max(0.7, 1 - 0.25 * max(0, strength))
+    }
+
+    /// Damage taken flying straight through the belt at `shipSpeed`, before shield regen.
+    static func radiationCrossingDamage(zone: EnvironmentZone, shipSpeed: Float, samples: Int = 48) -> Float {
+        let diameter = zone.radius * 2
+        guard diameter > 1, shipSpeed > 1, samples > 0 else { return 0 }
+        var damage: Float = 0
+        let step = diameter / Float(samples)
+        for i in 0..<samples {
+            let along = (Float(i) + 0.5) * step - zone.radius
+            let pos = zone.position + SIMD2(along, 0)
+            let strength = zone.strength(at: pos)
+            let speed = shipSpeed * radiationSpeedMultiplier(strength: strength)
+            damage += radiationDamagePerSec(strength: strength) * (step / max(1, speed))
+        }
+        return damage
+    }
+
+    /// Capacitor lost per second at strength 1, before the plant refills.
+    /// Authored storm radii are multiplied by worldScale (7), so a crossing lasts
+    /// about half a minute. This rate leaves a stock ship a charge to fire.
+    static let ionDrainPerStrength: Float = 2.4
+
+    static func ionEnergyDrainPerSec(strength: Float) -> Float {
+        ionDrainPerStrength * max(0, strength)
+    }
+
+    /// Plant output while an ion field is pulling charge. A stock plant trickles at 1/s.
+    static let ionRegenFactor: Float = 0.05
+
+    /// Shield recharge while an ion field is pulling charge.
+    static let ionShieldRegenFactor: Float = 0.2
+
+    static func ionRegenPerSec(drainPerSec: Float, energyRegen: Float) -> Float {
+        drainPerSec > 0.01 ? energyRegen * ionRegenFactor : energyRegen
+    }
+
+    static func ionShieldRegenMultiplier(drainPerSec: Float) -> Float {
+        drainPerSec > 0.01 ? ionShieldRegenFactor : 1
+    }
+
+    /// Net capacitor change flying straight through the storm. Positive means energy lost.
+    static func ionCrossingDrain(zone: EnvironmentZone, shipSpeed: Float, energyRegen: Float, samples: Int = 48) -> Float {
+        let diameter = zone.radius * 2
+        guard diameter > 1, shipSpeed > 1, samples > 0 else { return 0 }
+        var loss: Float = 0
+        let step = diameter / Float(samples)
+        for i in 0..<samples {
+            let along = (Float(i) + 0.5) * step - zone.radius
+            let pos = zone.position + SIMD2(along, 0)
+            let drain = ionEnergyDrainPerSec(strength: zone.strength(at: pos))
+            let regen = ionRegenPerSec(drainPerSec: drain, energyRegen: energyRegen)
+            loss += (drain - regen) * (step / max(1, shipSpeed))
+        }
+        return loss
+    }
+
+    /// Seconds a full capacitor lasts sitting at the storm center, plant included.
+    static func ionCoreSeconds(zone: EnvironmentZone, maxEnergy: Float, energyRegen: Float) -> Float {
+        let drain = ionEnergyDrainPerSec(strength: zone.strength(at: zone.position))
+        let net = drain - ionRegenPerSec(drainPerSec: drain, energyRegen: energyRegen)
+        guard net > 0.01, maxEnergy > 0 else { return 999 }
+        return maxEnergy / net
+    }
+
     /// Strength while inside: full power in the inner ~55%, then linear to the rim.
     /// Minimum ~40% of intensity anywhere inside so the edge still feels bad.
     func strength(at pos: SIMD2<Float>) -> Float {
@@ -1981,6 +2205,10 @@ struct Mission: Identifiable, Codable, Equatable {
     var isDirty: Bool? = nil
     /// Bounty requires identify-scan before kill credit (default true for new bounties).
     var requiresScan: Bool? = nil
+    /// Capital spawned for this station defense. Nil until an assault binds one.
+    var boundCapitalID: UUID? = nil
+    /// Player destroyed `boundCapitalID`. A missing capital in the system does not set this.
+    var boundCapitalDefeated: Bool? = nil
 }
 
 // MARK: - Game phases
@@ -2016,6 +2244,7 @@ struct SystemMapEntry: Equatable, Identifiable {
         case planet
         case wreck
         case anomaly
+        case job
     }
 
     var id: String
@@ -2025,6 +2254,8 @@ struct SystemMapEntry: Equatable, Identifiable {
     var position: SIMD2<Float>
     /// Nil for info-only markers (planets/wrecks) that aren't fly-to nav targets.
     var waypoint: NavWaypoint?
+    /// Set when this row focuses a contract and aims NAV at its next hop.
+    var missionID: UUID? = nil
 }
 
 enum StationTab: Int, CaseIterable {

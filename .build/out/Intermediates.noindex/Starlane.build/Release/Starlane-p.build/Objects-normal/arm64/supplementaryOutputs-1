@@ -1,0 +1,11 @@
+{
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/AudioManager.swift" : {
+    "abi-baseline-json" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane.abi.json",
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.dia",
+    "swiftdoc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane.swiftdoc",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane.swiftmodule",
+    "swiftsourceinfo" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane.swiftsourceinfo"
+  }
+}

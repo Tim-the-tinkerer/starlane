@@ -1,6 +1,6 @@
 # Starlane
 
-**Version 1.0.31**
+**Version 1.0.49**
 
 A Freelancer-style space adventure for macOS. Pilot across the frontier — trade, ride freelanes, race your own ghost, fight pirates, raid dens, take contracts, chart anomalies, and outfit a modular ship that can survive Cinder and beyond.
 
@@ -25,6 +25,84 @@ See [CHANGELOG.md](CHANGELOG.md) for full release notes. In-app **Help → Starl
 - **Progression** — reputation/wanted, wingman roles, insurance, freighter loans, achievements
 - **Saves** — 3 slots + autosave on dock in `~/Documents/Starlane/`
 
+## What’s new in 1.0.49
+
+- **Ion storms.** The capacitor leaks instead of dumping. Weapons stay slower, and a crossing still leaves a charge to fire. Sitting in the core runs the energy down.
+
+## What’s new in 1.0.48
+
+- **Utility descriptions.** Afterburner, Repair Nanites, and Target Scanner now say what they actually do. Afterburner is always-on thrust and top speed. Repair Nanites raise shield regeneration. Target Scanner adds energy, and shots still use the gun’s own range.
+
+## What’s new in 1.0.47
+
+- **Weapon bays.** Open Primary or Secondary in the ship hangar. One bay is free. F buys another, up to four. B picks the bay, Enter fits a gun there, and every fitted gun fires at once. Q and 1–4 still change hardpoint 1.
+
+## What’s new in 1.0.46
+
+- **Utility bays.** Open Utility in the ship hangar. One bay is free. F buys another, up to four. B picks the bay, Enter fits a module there, and every fitted utility works at once.
+
+## What’s new in 1.0.45
+
+- **Mission board.** New jobs and active contracts stay in their own lists. The description sits underneath, so it no longer covers the jobs you already took.
+
+## What’s new in 1.0.44
+
+- **Customs can read a hidden hold.** Haul weapons, luxury goods, or electronics as contraband and a patrol may scan the ship. A bar shows the scan. Break range and it stops. If it finishes, those goods are seized and that smuggle job is void. A normal cargo run in the main hold is left alone.
+
+## What’s new in 1.0.43
+
+- **Jobs say how to finish them.** Select a contract and the Missions tab explains it. A cargo run means buy the goods on Trade, fly them to the named station, and press Enter. The station does not load the hold for you.
+
+## What’s new in 1.0.42
+
+- **Wrecks carry more than scrap.** Hostiles you destroy drop other cargo along with the usual credits and salvage. Once in a while the canister includes a hangar weapon or shield. Fit it in the hangar. A duplicate pays credits. A kill by station guns does not include that gear.
+
+## What’s new in 1.0.41
+
+- **One assault, one station.** Kills from the wave count only for the retainer at the station under attack.
+- **Autopilot arrives.** H still flies you to NAV, then brakes into dock or jump range. Press F there. H again stops.
+
+## What’s new in 1.0.40
+
+- **Defense kills register.** Ships from the assault count toward the job, and destroying its capital fills the counter. Dock at that station and the contract pays. An empty system still does not.
+
+## What’s new in 1.0.39
+
+- **Defend the station has a fight.** If the job is still open, the capital and its escorts come back to that station. You finish it by destroying that capital, or hostiles inside the station guns, then docking. An empty sky does not pay.
+
+## What’s new in 1.0.38
+
+- **Autopilot stays on.** Press **H** to fly toward NAV. Press **H** again to stop. You do not have to hold the key.
+
+## What’s new in 1.0.37
+
+- **Radiation is a hazard, not a wall.** Shields drop while you cross a field, and the core still kills a ship that stays. You can fight, mine, or pass through.
+
+## What’s new in 1.0.36
+
+- **Focus one job.** Accept it, press **T** on the board, or **[ ]** in flight. NAV follows that job’s next gate, then the place you turn it in. The system map lists your jobs at the top.
+
+## What’s new in 1.0.35
+
+- **Militia Retainer copy matches the fight.** Kills count near the named station, or against the capital bound to that defense.
+
+## What’s new in 1.0.34
+
+- **Lane echoes stay in order.** Probe Nyx, then Umbra, then Drift. Finding Null Segment first does not award the Ancient Lane Core.
+
+## What’s new in 1.0.33
+
+- **Each escort keeps its own hauler.** A missing convoy from an older log stays on Relaunch / Clear after you accept another escort.
+- **Cargo confirm stays current.** Enter confirms the discard list you were just shown. A changed list asks again.
+- **Defense kills are near the station.** Credit matches the station’s defense range, as the briefing says.
+
+## What’s new in 1.0.32
+
+- **One tracked job** — **T** on the mission board. Nav follows its next gate after each jump, then the real drop-off.
+- **Escorts survive a save.** A missing convoy from an older log can be relaunched (**Enter**) or cleared (**X**).
+- **Defense pays for the fight** — the kill count, or the capital tied to that contract.
+- **Careers remember their hangar fit.** A smaller hold shows the cargo overflow before you confirm.
+
 ## What’s new in 1.0.31
 
 - **Full visual pass** — projectile glows, soft particles, explosion flash, thrust-reactive engines, richer modular ship art, colored stars, weather screen grade, dock chrome
@@ -46,7 +124,7 @@ Full history: [CHANGELOG.md](CHANGELOG.md).
 
 - **Space** fires the hangar primary. **Q / 1–4** cycle owned hangar guns (Pulse Laser free).
 - **B** fires classic missiles **or** hangar secondary; press **5** to toggle.
-- Career swap keeps Mk levels but applies a class hangar preset — **re-fit owned parts** after.
+- Career swap keeps Mk levels and **remembers each role’s hangar fit**. A smaller hold lists cargo that would be jettisoned and asks for a second Enter. If that list changes, it asks again.
 
 ## Ship Hangar
 
@@ -103,7 +181,7 @@ Launches in **full screen** by default; the mouse cursor is hidden while the gam
 | Dock / jump / freelane | F or E |
 | Exit freelane | Hold S |
 | Freelane boost | L (Ancient Lane Core) |
-| Nav / autopilot | V · C · hold H |
+| Nav / autopilot | V · C · **H** toggles autopilot and brakes at NAV |
 | Pin trade route | U |
 | System / galaxy map | Z · G |
 | Photo mode | Y / O |

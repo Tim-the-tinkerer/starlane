@@ -35,8 +35,11 @@ final class GameEngine {
     // Combat
     var targetID: UUID?
     var fireCooldown: Float = 0
-    /// Separate timer for hangar secondary / B-key weapons (must not share primary cooldown).
+    /// Separate timer for classic missiles (must not share primary cooldown).
     var secondaryFireCooldown: Float = 0
+    /// Per fitted gun. A laser keeps firing while a rail recharges. Runtime only.
+    var primaryGunCooldown: [String: Float] = [:]
+    var secondaryGunCooldown: [String: Float] = [:]
     var mineCooldown: Float = 0
     var invuln: Float = 0
     var hurtFlash: Float = 0
@@ -47,9 +50,11 @@ final class GameEngine {
     /// Cursor on expanded system map destination list.
     var systemMapSelectIndex = 0
     private var systemMapReturnPhase: GamePhase = .playing
-    /// Hold H: face nav waypoint and cruise (drops on hostiles / freelane / steer).
+    /// Latched by H. Stays on until H again, or a hostile, the helm, a missing waypoint, or a freelane.
     var autopilotHeld = false
     var autopilotWasActive = false
+    /// Already told the pilot the ship is holding inside the dock or jump bubble.
+    private var autopilotArrived = false
 
     // Radio chatter
     var radioLine = ""
@@ -59,8 +64,19 @@ final class GameEngine {
     // Ship scan (hold I)
     var scanProgress: Float = 0
     private var scansCompleted: Int = 0
-    /// Law is scanning the player (smuggle / dirty heat).
+    /// 0...1 while a patrol is reading the hidden hold.
     private var lawScanProgress: Float = 0
+    /// Patrol currently running the customs scan. Runtime only.
+    private var customsScannerID: UUID?
+    private var customsActive = false
+    /// Seconds before another approach may roll a scan.
+    private var customsCooldown: Float = 0
+    /// True once the current approach has left scan range, so the next entry rolls once.
+    private var customsRollArmed = true
+    /// Nil when no customs scan is running. The HUD bar reads this.
+    var customsScanFraction: Float? {
+        customsActive ? lawScanProgress : nil
+    }
 
     // Photo / free camera (phase .photo)
     var freeCameraPos: SIMD2<Float> = .zero
@@ -130,6 +146,12 @@ final class GameEngine {
     var escortShipID: UUID?
     var escortMissionID: UUID?
     private var escortAmbushTimer: Float = 8
+    /// One contract the nav computer follows across jumps.
+    var trackedMissionID: UUID?
+    /// Shown on the nav panel while guidance belongs to `trackedMissionID`.
+    var navJobTitle: String?
+    private var pendingCareerClass: PlayerShipClass?
+    private var pendingCareerJettison: [Commodity: Int] = [:]
 
     // Proximity mines (deployed)
     var spaceMines: [SpaceMine] = []
@@ -151,6 +173,10 @@ final class GameEngine {
     var capitalAssaultActive = false
     var capitalAssaultStationName: String?
     var capitalAssaultTimer: Float = 0
+    /// Capital and escorts for an open station defense. Not saved; the wave is rebuilt.
+    private var defenseWaveIDs: Set<UUID> = []
+    /// Pause after the station or a patrol erases a wave, so it does not strobe.
+    private var defenseWaveCooldown: Float = 0
 
     /// Outfitter rows (paint/livery lives in Ship Hangar only).
     /// Alien stations append Vael tech after the base count.
@@ -162,6 +188,12 @@ final class GameEngine {
     // MARK: - Ship hangar (Spacecraft Builder)
     var hangarReturnPhase: GamePhase = .docked
     var hangarSlot: PartSlot = .hull
+    /// Which purchased utility bay Enter fits into. Runtime only.
+    var hangarUtilityBay = 0
+    /// Which primary hardpoint Enter fits into. Runtime only.
+    var hangarPrimaryBay = 0
+    /// Which secondary bay Enter fits into. Runtime only.
+    var hangarSecondaryBay = 0
     var hangarPartIndex = 0
     var hangarDraft: ShipDesign = .default
 
@@ -295,10 +327,13 @@ final class GameEngine {
         wingmanID = nil
         escortShipID = nil
         escortMissionID = nil
+        trackedMissionID = nil
+        navJobTitle = nil
+        pendingCareerClass = nil
+        pendingCareerJettison = [:]
         navWaypoint = nil
-        capitalAssaultActive = false
-        capitalAssaultStationName = nil
-        capitalAssaultTimer = 0
+        clearAssaultRuntime()
+        clearCustomsRuntime()
         capitalEventTimer = ironman ? 70 : 90
         newsQueue = []
         newsLine = ""
@@ -307,6 +342,9 @@ final class GameEngine {
         camera = player.position
         phase = .playing
         keysDown.removeAll()
+        autopilotHeld = false
+        autopilotWasActive = false
+        autopilotArrived = false
         player.systemsVisited.insert("Solara")
         suggestNavOnArrival()
         if ironman {
@@ -331,6 +369,10 @@ final class GameEngine {
         phase = .title
         titleMenuIndex = 0
         keysDown.removeAll()
+        autopilotHeld = false
+        autopilotWasActive = false
+        autopilotArrived = false
+        clearCustomsRuntime()
         dockedStationID = nil
         message = ""
         audio.play(.select)
@@ -425,7 +467,7 @@ final class GameEngine {
             phase = .playing
             dockedStationID = nil
             keysDown.removeAll()
-            flash("Loaded Slot \(slot).")
+            announceLoad("Loaded Slot \(slot).")
             audio.play(.select)
             syncMusic()
             return true
@@ -445,7 +487,7 @@ final class GameEngine {
             phase = .playing
             dockedStationID = nil
             keysDown.removeAll()
-            flash("Autosave restored.")
+            announceLoad("Autosave restored.")
             audio.play(.select)
             syncMusic()
             return true
@@ -481,7 +523,7 @@ final class GameEngine {
             phase = .playing
             dockedStationID = nil
             keysDown.removeAll()
-            flash("Flight log restored.")
+            announceLoad("Flight log restored.")
             audio.play(.select)
             syncMusic()
             return true
@@ -511,8 +553,32 @@ final class GameEngine {
             activeMissions: activeMissions,
             savedAt: Date(),
             slotLabel: nil,
-            ironmanMode: player.ironmanMode
+            ironmanMode: player.ironmanMode,
+            trackedMissionID: trackedMissionID,
+            escortConvoy: captureEscortConvoy()
         )
+    }
+
+    private func announceLoad(_ prefix: String) {
+        if let note = escortRecoveryNotice() {
+            flash(note)
+            messageTimer = 6.5
+            return
+        }
+        if let mission = activeMissions.first(where: { mission in
+            guard case .stationDefense = mission.kind else { return false }
+            return missionReadyToTurnIn(mission)
+        }), case .stationDefense(let station, let system, _) = mission.kind {
+            flash("\(prefix) \(mission.title) is done — dock \(station) in \(system) to collect \(mission.reward) cr.")
+            messageTimer = 6
+            return
+        }
+        if let title = trackedMissionTitle, let nav = resolveNav() {
+            flash("\(prefix) Tracking \(title) — NAV → \(nav.label).")
+            messageTimer = 4.5
+            return
+        }
+        flash(prefix)
     }
 
     /// Load picker rows: optional autosave + 3 manual slots.
@@ -579,6 +645,14 @@ final class GameEngine {
         }
         // Drop mission kinds that reference missing systems after rebuild (defensive)
         activeMissions = snap.activeMissions
+        for i in activeMissions.indices {
+            guard case .stationDefense = activeMissions[i].kind else { continue }
+            guard activeMissions[i].boundCapitalDefeated == true else { continue }
+            activeMissions[i].progress = ContractRules.defenseProgressAfterCapital(
+                progress: activeMissions[i].progress,
+                target: activeMissions[i].target
+            )
+        }
         npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10)
         projectiles = []
         particles = []
@@ -586,8 +660,27 @@ final class GameEngine {
         spaceMines = []
         camera = player.position
         targetID = nil
+        clearAssaultRuntime()
+        clearCustomsRuntime()
+        disengageAutopilot(reason: nil)
         clearTradeLane()
         wingmanRolePreview = player.wingmanRole ?? .gunner
+        escortShipID = nil
+        escortMissionID = nil
+        navWaypoint = nil
+        navJobTitle = nil
+        trackedMissionID = snap.trackedMissionID
+        if let id = trackedMissionID, !activeMissions.contains(where: { $0.id == id }) {
+            trackedMissionID = nil
+        }
+        if let convoy = snap.escortConvoy,
+           activeMissions.contains(where: { $0.id == convoy.missionID }) {
+            restoreEscortHauler(convoy)
+        }
+        if trackedMissionID == nil {
+            trackedMissionID = activeMissions.first { ContractRules.destination(for: $0.kind) != nil }?.id
+        }
+        _ = routeTrackedJob(announce: false)
     }
 
     // MARK: - Input
@@ -675,13 +768,25 @@ final class GameEngine {
         invuln = 3
         dockedStationID = nil
         clearTradeLane()
-        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10)
+        var keep: [NPCShip] = []
+        if let eid = escortShipID, var hauler = npcs.first(where: { $0.id == eid }) {
+            hauler.position = player.position + SIMD2(0, 90)
+            hauler.velocity = .zero
+            hauler.onTradeLane = false
+            hauler.tradeLaneID = nil
+            keep.append(hauler)
+        }
+        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10) + keep
         projectiles = []
         particles = []
         loot = []
         targetID = nil
+        clearAssaultRuntime()
+        clearCustomsRuntime()
         // Fail timed / smuggle contracts on death
         failContractsOnDeath()
+        clearTrackedIfGone()
+        _ = routeTrackedJob(announce: false)
         phase = .playing
         camera = player.position
         flash("Insurance claim at \(st.name) (−\(fee) cr). Cargo written off.")
@@ -694,6 +799,7 @@ final class GameEngine {
         activeMissions.removeAll { m in
             m.timeLimit != nil || m.isSmuggle == true
         }
+        clearTrackedIfGone()
     }
 
     func keyUp(_ code: UInt16) {
@@ -908,6 +1014,10 @@ final class GameEngine {
         case Self.keyV, Self.keyN:
             cycleNavWaypoint()
             audio.play(.select)
+        case Self.keyBracketL:
+            cycleFocusedJob(-1)
+        case Self.keyBracketR:
+            cycleFocusedJob(1)
         case Self.keyC:
             clearNavWaypoint()
             audio.play(.select)
@@ -944,15 +1054,21 @@ final class GameEngine {
             activateFreelaneBoost()
         case Self.keyY, Self.keyO:
             enterPhotoMode()
+        case Self.keyH:
+            if autopilotHeld {
+                autopilotHeld = false
+                disengageAutopilot(reason: "Autopilot off.")
+            } else {
+                autopilotHeld = true
+            }
         default: break
         }
-        // H is hold-to-autopilot (tracked via keysDown in updatePlayer)
     }
 
     private func enterPhotoMode() {
         freeCameraPos = camera
         phase = .photo
-        autopilotHeld = false
+        disengageAutopilot(reason: nil)
         flash("Photo mode — WASD pan · −/+ zoom speed · Esc exit")
         audio.play(.select)
         syncMusic()
@@ -1003,7 +1119,12 @@ final class GameEngine {
 
     private func equipOwnedHangarPrimary(_ part: ShipPart) {
         var d = player.shipDesign
-        d.loadout[.weapon] = part.id
+        var modules = d.primaryModules(hardpointCount: player.primaryHardpointCountClamped)
+        modules = PartsCatalog.fitHardpoint(modules: modules, bay: 0, partID: part.id, emptyID: "wpn_none")
+        if let first = modules.first {
+            d.loadout[.weapon] = first
+            d.extraPrimaries = Array(modules.dropFirst())
+        }
         player.shipDesign = d
         // Mirror legacy weaponMode for HUD/save flavor
         switch part.weaponType {
@@ -1012,8 +1133,24 @@ final class GameEngine {
         case .beam: player.weaponMode = .pulse
         default: player.weaponMode = .laser
         }
-        flash("Weapon: \(part.name)")
+        if player.primaryHardpointCountClamped > 1 {
+            flash("Hardpoint 1: \(part.name)")
+        } else {
+            flash("Weapon: \(part.name)")
+        }
         audio.play(.select)
+    }
+
+    private func tickGunCooldowns(_ map: inout [String: Float], _ dt: Float) {
+        guard !map.isEmpty else { return }
+        for id in Array(map.keys) {
+            let left = (map[id] ?? 0) - dt
+            if left <= 0 {
+                map.removeValue(forKey: id)
+            } else {
+                map[id] = left
+            }
+        }
     }
 
     private func openGalaxyMap(from returnPhase: GamePhase) {
@@ -1106,12 +1243,23 @@ final class GameEngine {
             return false
         }
         let entry = entries[systemMapSelectIndex]
+        if let mid = entry.missionID, let mission = activeMissions.first(where: { $0.id == mid }) {
+            flash(applyJobFocus(mission))
+            audio.play(.win)
+            if closeAfter {
+                phase = .playing
+                systemMapReturnPhase = .playing
+                syncMusic()
+            }
+            return true
+        }
         guard let wp = entry.waypoint else {
             flash("\(entry.title) is a landmark — pick a station or gate to travel.")
             audio.play(.hurt)
             return false
         }
         navWaypoint = wp
+        navJobTitle = nil
         let d = distance(player.position, entry.position)
         flash("Destination set: \(entry.title)  \(Self.formatNavDistance(d)) — fly or freelane toward it.")
         audio.play(.win)
@@ -1127,6 +1275,31 @@ final class GameEngine {
     /// All map markers: stations, gates, escort, planets, wrecks.
     func systemMapEntries() -> [SystemMapEntry] {
         var list: [SystemMapEntry] = []
+        for mission in activeMissions {
+            if let hop = jobHop(for: mission) {
+                let pos = hop.waypoint.flatMap { position(for: $0) } ?? player.position
+                let subtitle = hop.holdInSystem ? "Focus · work this system" : "Focus · NAV → \(hop.label)"
+                list.append(SystemMapEntry(
+                    id: "job-\(mission.id.uuidString)",
+                    kind: .job,
+                    title: mission.title,
+                    subtitle: subtitle,
+                    position: pos,
+                    waypoint: hop.waypoint,
+                    missionID: mission.id
+                ))
+            } else {
+                list.append(SystemMapEntry(
+                    id: "job-\(mission.id.uuidString)",
+                    kind: .job,
+                    title: mission.title,
+                    subtitle: "Focus · no fixed location",
+                    position: player.position,
+                    waypoint: nil,
+                    missionID: mission.id
+                ))
+            }
+        }
         let sys = currentSystem
         for st in sys.stations.sorted(by: {
             distance($0.position, player.position) < distance($1.position, player.position)
@@ -1243,7 +1416,8 @@ final class GameEngine {
         guard layout.chart.contains(point) else { return }
         let world = layout.screenToWorld(point)
         let entries = systemMapEntries()
-        guard let nearest = entries.enumerated().min(by: {
+        let markers = entries.enumerated().filter { $0.element.kind != .job || $0.element.waypoint != nil }
+        guard let nearest = markers.min(by: {
             distance($0.element.position, world) < distance($1.element.position, world)
         }) else { return }
         let hitDist = distance(nearest.element.position, world)
@@ -1396,6 +1570,10 @@ final class GameEngine {
             }
         case Self.keyReturn, Self.keySpace:
             activateStationAction()
+        case Self.keyT:
+            if stationTab == .missions { trackSelectedMission() }
+        case Self.keyX:
+            if stationTab == .missions { clearMissingEscortSelection() }
         case Self.keyF, Self.keyE:
             if stationTab == .undock { undock() }
             if stationTab == .warehouse { warehouseWithdraw() }
@@ -1580,6 +1758,8 @@ final class GameEngine {
         if hurtFlash > 0 { hurtFlash -= dt }
         if fireCooldown > 0 { fireCooldown -= dt }
         if secondaryFireCooldown > 0 { secondaryFireCooldown -= dt }
+        tickGunCooldowns(&primaryGunCooldown, dt)
+        tickGunCooldowns(&secondaryGunCooldown, dt)
         if mineCooldown > 0 { mineCooldown -= dt }
         if spaceMineDropCooldown > 0 { spaceMineDropCooldown -= dt }
         if cmCooldown > 0 { cmCooldown -= dt }
@@ -1654,13 +1834,12 @@ final class GameEngine {
             }
             // still apply radiation/ion while on freelane via updateEnvironment
             updateTradeLaneTravel(dt)
-            if keysDown.contains(Self.keySpace), fireCooldown <= 0 {
+            if keysDown.contains(Self.keySpace) {
                 firePrimaryWeapon()
             }
             return
         }
 
-        autopilotHeld = keysDown.contains(Self.keyH)
         let manualSteer = keysDown.contains(Self.keyA) || keysDown.contains(Self.keyLeft)
             || keysDown.contains(Self.keyD) || keysDown.contains(Self.keyRight)
         let manualThrust = keysDown.contains(Self.keyW) || keysDown.contains(Self.keyUp)
@@ -1671,25 +1850,26 @@ final class GameEngine {
             $0.isHostile && !$0.isWingman && distance($0.position, player.position) < 420
         }
 
-        if autopilotHeld, resolveNav() != nil, !hostileNear, !manualSteer {
+        let autopilotFlying = autopilotHeld && resolveNav() != nil && !hostileNear && !manualSteer
+        if autopilotFlying {
             if !autopilotWasActive {
                 autopilotWasActive = true
-                flash("Autopilot engaged — holding H toward NAV.")
+                flash("Autopilot on — flying to NAV. Press H to stop.")
+                audio.play(.select)
             }
             applyAutopilot(dt)
         } else {
-            if autopilotWasActive {
+            if autopilotHeld || autopilotWasActive {
                 if hostileNear {
                     disengageAutopilot(reason: "Autopilot disengaged — hostiles!")
-                } else if !autopilotHeld {
-                    disengageAutopilot(reason: nil)
                 } else if manualSteer {
                     disengageAutopilot(reason: "Autopilot disengaged — manual helm.")
                 } else if resolveNav() == nil {
                     disengageAutopilot(reason: "Autopilot needs a NAV waypoint (V).")
+                } else {
+                    disengageAutopilot(reason: nil)
                 }
             }
-            // Continuous inertial flight — turn while coasting, soft speed envelope
             let turn = player.stats.turnRate * environmentEffects.turnMult
             if keysDown.contains(Self.keyA) || keysDown.contains(Self.keyLeft) {
                 player.angle += turn * dt
@@ -1704,10 +1884,21 @@ final class GameEngine {
         var reverse = false
         let thrust = player.stats.thrust * environmentEffects.thrustMult
 
-        if autopilotHeld, resolveNav() != nil, !hostileNear, !manualSteer, !manualThrust {
-            // Autopilot provides thrust
-            player.velocity += forward * thrust * 0.92 * dt
-            thrusting = true
+        if autopilotFlying, !manualThrust {
+            switch autopilotDriveMode() {
+            case .thrust:
+                player.velocity += forward * thrust * 0.92 * dt
+                thrusting = true
+            case .creep:
+                player.velocity += forward * thrust * 0.28 * dt
+                thrusting = true
+            case .coast:
+                break
+            case .brake:
+                player.velocity -= forward * thrust * 0.55 * dt
+                thrusting = true
+                reverse = true
+            }
         } else {
             if keysDown.contains(Self.keyW) || keysDown.contains(Self.keyUp) {
                 player.velocity += forward * thrust * dt
@@ -1766,30 +1957,88 @@ final class GameEngine {
         }
 
         // Fire
-        if keysDown.contains(Self.keySpace), fireCooldown <= 0 {
+        if keysDown.contains(Self.keySpace) {
             firePrimaryWeapon()
         }
     }
 
     private func applyAutopilot(_ dt: Float) {
         guard let nav = resolveNav() else { return }
-        // Prefer next freelane ring on highlighted path if near it
+        let toDest = nav.position - player.position
+        let dist = simd_length(toDest)
+        // On the final stretch, aim at the station or gate. A freelane ring would carry us past it.
         var aim = nav.position
-        if let path = freelaneNavPath(),
+        if autopilotDriveMode() == .thrust,
+           let path = freelaneNavPath(),
            let nextRing = path.ringPositions.first(where: {
                distance($0, player.position) > 80
-           }) {
-            // Aim at next path ring if it still leads toward dest
-            if distance(nextRing, nav.position) < distance(player.position, nav.position) + 200 {
-                aim = nextRing
-            }
+           }),
+           distance(nextRing, nav.position) < dist + 200 {
+            aim = nextRing
         }
         let desired = angleToward(player.position, aim)
         player.angle = lerpAngle(player.angle, desired, min(1, player.stats.turnRate * 1.15 * dt))
+        let range = autopilotInteractionRange()
+        if dist <= range, autopilotDriveMode() == .coast, !autopilotArrived {
+            autopilotArrived = true
+            flash("Autopilot holding at \(nav.label). Press F.")
+            messageTimer = 4
+        } else if dist > range * 1.8 {
+            autopilotArrived = false
+        }
+    }
+
+    /// Thrust, creep, coast, or brake for the current NAV bubble.
+    private func autopilotDriveMode() -> ContractRules.AutopilotDrive {
+        guard let nav = resolveNav() else { return .coast }
+        let toDest = nav.position - player.position
+        let dist = simd_length(toDest)
+        let closing: Float = dist > 1
+            ? simd_dot(player.velocity, toDest / dist)
+            : simd_length(player.velocity)
+        let desired = dist > 1 ? angleToward(player.position, nav.position) : player.angle
+        let brakeAccel = player.stats.thrust * environmentEffects.thrustMult * 0.55
+        return ContractRules.autopilotDrive(
+            distance: dist,
+            speedAlongAim: closing,
+            headingError: abs(wrapAngle(desired - player.angle)),
+            interactionRange: autopilotInteractionRange(),
+            brakeAccel: brakeAccel,
+            speed: simd_length(player.velocity)
+        )
+    }
+
+    /// How close F can dock, jump, or work the nav target.
+    private func autopilotInteractionRange() -> Float {
+        guard let wp = navWaypoint else { return 160 }
+        switch wp {
+        case .station(let id):
+            return currentSystem.stations.first { $0.id == id }?.dockRadius ?? 150
+        case .missionStation(let name):
+            return currentSystem.stations.first { $0.name == name }?.dockRadius ?? 150
+        case .gate(let id):
+            let radius = currentSystem.gates.first { $0.id == id }?.radius ?? 80
+            return radius + 30
+        case .escort:
+            return 180
+        case .site(let name):
+            if let planet = currentSystem.planets.first(where: { $0.name == name }) {
+                return planet.radius + 120
+            }
+            if let wreck = currentSystem.wrecks.first(where: { $0.name == name }) {
+                return wreck.mineRadius + 20
+            }
+            if let site = currentSystem.anomalies.first(where: { $0.name == name }) {
+                return site.interactRadius + 30
+            }
+            return 200
+        }
     }
 
     private func disengageAutopilot(reason: String?) {
+        autopilotHeld = false
         autopilotWasActive = false
+        autopilotArrived = false
         if let reason {
             flash(reason)
             audio.play(.select)
@@ -1905,7 +2154,7 @@ final class GameEngine {
             if m.isSmuggle == true, case .delivery(let commodity, let amount, _, _) = m.kind {
                 _ = player.removeHiddenCargo(commodity, amount: min(amount, player.smuggleHold[commodity, default: 0]))
             }
-            activeMissions.remove(at: idx)
+            removeActiveMission(at: idx)
             flash("CONTRACT FAILED: \(m.title) — cargo spoiled / voided.")
             postNews("Timed contract lapsed in \(currentSystemName).")
             audio.play(.hurt)
@@ -1974,7 +2223,7 @@ final class GameEngine {
             hurtFlash = max(hurtFlash, 0.22)
         }
 
-        // Ion drain — empties capacitor fast
+        // Ion leak. The plant still refills, slower than a core storm pulls.
         if e.energyDrainPerSec > 0.01 {
             player.energy = max(0, player.energy - e.energyDrainPerSec * dt)
         }
@@ -1983,7 +2232,7 @@ final class GameEngine {
     private func environmentZoneHint(_ alert: String) -> String {
         switch alert {
         case "RADIATION": return "shields melting"
-        case "ION STORM": return "capacitors dumping"
+        case "ION STORM": return "energy leaking"
         case "DUST": return "engines choked hard"
         case "CRYO": return "helm nearly frozen"
         case "GRAV SHEER": return "vector yanked"
@@ -2007,13 +2256,12 @@ final class GameEngine {
                 // Hard scan penalty even at the rim
                 e.scanMult *= max(0.2, 1 - 0.75 * s)
             case .radiation:
-                // ~18–35 dps — outpaces typical shield regen
-                e.damagePerSec += 28 * s
+                // Slow drain: a crossing spends shields, camping the core spends the hull.
+                e.damagePerSec += EnvironmentZone.radiationDamagePerSec(strength: s)
                 e.scanMult *= max(0.35, 1 - 0.4 * s)
-                e.speedMult *= max(0.7, 1 - 0.25 * s)
+                e.speedMult *= EnvironmentZone.radiationSpeedMultiplier(strength: s)
             case .ionStorm:
-                // Drain full capacitor in ~1.5–3s at center
-                e.energyDrainPerSec += 55 * s
+                e.energyDrainPerSec += EnvironmentZone.ionEnergyDrainPerSec(strength: s)
                 e.weaponCooldownMult *= 1 + 1.4 * s
                 e.scanMult *= max(0.25, 1 - 0.5 * s)
             case .dust:
@@ -2091,38 +2339,133 @@ final class GameEngine {
     }
 
     private func updateLawPlayerScan(_ dt: Float) {
-        let dirtyActive = activeMissions.contains { $0.isDirty == true || $0.isSmuggle == true }
-        let hot = dirtyActive || !player.smuggleHold.isEmpty
-        guard hot else {
-            lawScanProgress = 0
+        if customsCooldown > 0 {
+            customsCooldown = max(0, customsCooldown - dt)
+        }
+        let found = ContractRules.customsContraband(hidden: player.smuggleHold)
+        let units = found.values.reduce(0, +)
+        let smuggleActive = activeMissions.contains { $0.isSmuggle == true }
+        if units == 0 && !smuggleActive {
+            if customsActive {
+                flash("Customs scan clear.")
+                customsActive = false
+                customsScannerID = nil
+                lawScanProgress = 0
+            }
+            customsRollArmed = true
             return
         }
-        let law = npcs.filter {
+
+        let range = ContractRules.customsScanRange
+        if customsActive {
+            let scanner = customsScannerID.flatMap { id in
+                npcs.first {
+                    $0.id == id && ($0.faction == .police || $0.faction == .militia) && $0.hull > 0
+                }
+            }
+            let inRange = scanner.map { distance($0.position, player.position) < range } ?? false
+            let next = ContractRules.customsProgress(
+                current: lawScanProgress,
+                dt: dt,
+                inRange: inRange,
+                duration: ContractRules.customsScanDuration
+            )
+            if scanner != nil && inRange && next >= 1 {
+                finishCustomsScan()
+                return
+            }
+            if scanner == nil || (!inRange && next <= 0) {
+                customsActive = false
+                customsScannerID = nil
+                lawScanProgress = 0
+                customsRollArmed = true
+                customsCooldown = ContractRules.customsBreakCooldown
+                flash("Broke the customs scan.")
+                return
+            }
+            lawScanProgress = next
+            return
+        }
+
+        let nearby = npcs.filter {
             ($0.faction == .police || $0.faction == .militia)
-                && distance($0.position, player.position) < 300
+                && !$0.isWingman
+                && $0.hull > 0
+                && distance($0.position, player.position) < range
         }
-        guard let scanner = law.first else {
-            lawScanProgress = max(0, lawScanProgress - dt * 0.5)
+        guard let nearest = nearby.min(by: {
+            distance($0.position, player.position) < distance($1.position, player.position)
+        }) else {
+            customsRollArmed = true
             return
         }
-        _ = scanner
-        lawScanProgress += dt
-        if lawScanProgress >= 2.2 {
-            lawScanProgress = 0
-            // Bust: dump heat, confiscate hidden cargo
-            let seized = player.smuggleHold
-            player.hiddenCargo = [:]
-            var r = player.rep
-            r.adjust(police: -12, militia: -25, pirate: 8)
-            r.addWanted(1)
-            player.rep = r
-            // Fail dirty missions
-            activeMissions.removeAll { $0.isDirty == true || $0.isSmuggle == true }
-            let goods = seized.keys.map(\.rawValue).joined(separator: ", ")
-            flash("SCANNED by law — contraband seized\(goods.isEmpty ? "" : ": \(goods)"). Militia rep tanked.")
-            postNews("\(currentSystemName): customs seizure — independent pilot cited.")
-            audio.play(.hurt)
+        guard customsCooldown <= 0 else {
+            customsRollArmed = false
+            return
         }
+        guard customsRollArmed else { return }
+        customsRollArmed = false
+        let roll = Int.random(in: 0..<1000)
+        guard ContractRules.customsShouldScan(
+            contrabandUnits: units,
+            smuggleActive: smuggleActive,
+            wantedLevel: player.wantedLevel,
+            roll: roll
+        ) else {
+            customsCooldown = ContractRules.customsMissCooldown
+            return
+        }
+        customsActive = true
+        customsScannerID = nearest.id
+        lawScanProgress = 0
+        flash("Police scan — they're reading your hold. Break range.")
+        messageTimer = 4.6
+        radioLine = "Patrol: Cut thrust. Cargo scan."
+        radioTimer = 4.5
+        audio.play(.select)
+    }
+
+    /// A finished scan seizes hidden contraband and voids only the matching smuggle job.
+    private func finishCustomsScan() {
+        let still = ContractRules.customsContraband(hidden: player.smuggleHold)
+        customsActive = false
+        customsScannerID = nil
+        lawScanProgress = 0
+        customsRollArmed = true
+        customsCooldown = ContractRules.customsSeizureCooldown
+        guard !still.isEmpty else {
+            flash("Customs scan clear.")
+            return
+        }
+        for (commodity, amount) in still {
+            _ = player.removeHiddenCargo(commodity, amount: amount)
+        }
+        var r = player.rep
+        r.adjust(police: -12, militia: -25, pirate: 8)
+        r.addWanted(1)
+        player.rep = r
+        let seized = Set(still.keys)
+        activeMissions.removeAll { mission in
+            guard mission.isSmuggle == true else { return false }
+            if case .delivery(let commodity, _, _, _) = mission.kind {
+                return seized.contains(commodity)
+            }
+            return false
+        }
+        clearTrackedIfGone()
+        let goods = still.keys.map(\.rawValue).sorted().joined(separator: ", ")
+        flash("SCANNED — contraband seized: \(goods). Militia rep tanked.")
+        messageTimer = 4.6
+        postNews("\(currentSystemName): customs seizure — independent pilot cited.")
+        audio.play(.hurt)
+    }
+
+    private func clearCustomsRuntime() {
+        customsActive = false
+        customsScannerID = nil
+        lawScanProgress = 0
+        customsCooldown = 0
+        customsRollArmed = true
     }
 
     private func updatePirateProtection(_ dt: Float) {
@@ -2623,8 +2966,9 @@ final class GameEngine {
     }
 
     private func firePrimaryWeapon() {
-        // Hangar-fitted primary (Spacecraft Builder guns)
-        guard let part = player.hangarPrimaryWeapon else {
+        if stripUnownedPremiumPrimaries() { return }
+        let parts = player.combatPrimaries
+        guard !parts.isEmpty else {
             if fireCooldown <= 0 {
                 flash("No primary gun — fit one at the Ship Hangar (docked).")
                 fireCooldown = 0.35
@@ -2632,23 +2976,51 @@ final class GameEngine {
             }
             return
         }
-        // Must own premium hangar weapons
-        if ShipDesign.purchasablePrimaryWeaponIDs.contains(part.id),
-           player.ownedShipParts?.contains(part.id) != true {
-            if fireCooldown <= 0 {
-                flash("\(part.name) not purchased — buy at hangar.")
-                fireCooldown = 0.4
-                audio.play(.hurt)
+        var fired = false
+        var broke = false
+        for (index, part) in parts.enumerated() {
+            let cd = primaryGunCooldown[part.id] ?? 0
+            guard cd <= 0 else { continue }
+            let offset = Float(index) - Float(parts.count - 1) / 2
+            switch fireHangarPrimary(part, muzzleLateral: offset * 7, announce: parts.count == 1) {
+            case .fired:
+                fired = true
+            case .broke:
+                broke = true
+            case .skipped:
+                break
             }
-            // Fall back to free laser if owned
-            if player.ownedShipParts?.contains("wpn_laser") != false {
-                var d = player.shipDesign
-                d.loadout[.weapon] = "wpn_laser"
-                player.shipDesign = d
-            }
-            return
         }
-        fireHangarPrimary(part)
+        if !fired && broke && parts.count > 1 && fireCooldown <= 0 {
+            flash("Energy low — guns offline.")
+            fireCooldown = 0.2
+            audio.play(.hurt)
+        }
+    }
+
+    /// An unpaid premium mount becomes the free laser on hardpoint 1, or empty on a later one.
+    private func stripUnownedPremiumPrimaries() -> Bool {
+        var modules = player.shipDesign.primaryModules(hardpointCount: player.primaryHardpointCountClamped)
+        var changed = false
+        for i in modules.indices {
+            let id = modules[i]
+            if ShipDesign.purchasablePrimaryWeaponIDs.contains(id),
+               player.ownedShipParts?.contains(id) != true {
+                modules[i] = i == 0 ? "wpn_laser" : "wpn_none"
+                changed = true
+            }
+        }
+        guard changed else { return false }
+        var d = player.shipDesign
+        d.loadout[.weapon] = modules.first ?? "wpn_laser"
+        d.extraPrimaries = Array(modules.dropFirst())
+        player.shipDesign = d
+        if fireCooldown <= 0 {
+            flash("Unpurchased gun removed. Pulse Laser stays free.")
+            fireCooldown = 0.4
+            audio.play(.hurt)
+        }
+        return true
     }
 
     /// Mk weapon level scales hangar gun damage/energy slightly.
@@ -2656,19 +3028,22 @@ final class GameEngine {
         1.0 + Float(player.weaponLevel - 1) * 0.18
     }
 
-    private func fireHangarPrimary(_ part: ShipPart) {
+    private enum HangarShot { case fired, skipped, broke }
+
+    @discardableResult
+    private func fireHangarPrimary(_ part: ShipPart, muzzleLateral: Float = 0, announce: Bool = true) -> HangarShot {
         let energyCost = Float(max(2, part.energyDrain)) * (0.85 + Float(player.weaponLevel - 1) * 0.05)
         guard player.energy >= energyCost else {
-            if fireCooldown <= 0 {
+            if announce && fireCooldown <= 0 {
                 flash("Energy low — \(part.name) offline.")
                 fireCooldown = 0.2
                 audio.play(.hurt)
             }
-            return
+            return .broke
         }
         player.energy -= energyCost
         let rate = max(0.15, Float(part.fireRate))
-        fireCooldown = (1.0 / rate) * environmentEffects.weaponCooldownMult
+        primaryGunCooldown[part.id] = (1.0 / rate) * environmentEffects.weaponCooldownMult
 
         let dir = angleToVector(player.angle)
         let count = max(1, part.projectileCount)
@@ -2684,7 +3059,7 @@ final class GameEngine {
         let speed = Float(part.projectileSpeed > 0 ? part.projectileSpeed : 600)
         let life = max(0.5, min(2.2, Float(part.range > 0 ? part.range : 600) / max(200, speed)))
         let kind = projectileKind(for: part.weaponType)
-        let muzzleBase = player.position + dir * 18
+        let muzzleBase = player.position + dir * 18 + angleToVector(player.angle + .pi / 2) * muzzleLateral
         let spread = Float(part.spread)
 
         for i in 0..<count {
@@ -2726,6 +3101,7 @@ final class GameEngine {
                 ))
             }
         }
+        return .fired
     }
 
     private func projectileKind(for kind: WeaponKind) -> ProjectileKind {
@@ -2755,14 +3131,14 @@ final class GameEngine {
     private func toggleSecondaryFireMode() {
         switch player.bKeyMode {
         case .classicMissiles:
-            if player.hangarSecondaryWeapon == nil {
+            let names = player.combatSecondaries.map(\.name)
+            if names.isEmpty {
                 flash("No hangar secondary fitted — buy/fit one at Ship Hangar, then press 5.")
                 audio.play(.hurt)
                 return
             }
             player.bKeyMode = .hangarSecondary
-            let name = player.hangarSecondaryWeapon?.name ?? "Hangar"
-            flash("B → Hangar secondary (\(name)). Press 5 for classic missiles.")
+            flash("B → Hangar secondary (\(names.joined(separator: ", "))). Press 5 for classic missiles.")
         case .hangarSecondary:
             player.bKeyMode = .classicMissiles
             flash("B → Classic missiles (\(player.missiles)/\(Player.maxMissiles)). Press 5 for hangar.")
@@ -2770,36 +3146,72 @@ final class GameEngine {
         audio.play(.select)
     }
 
-    /// B key: classic rack missiles **or** hangar secondary (toggle with **5**).
+    /// B key: classic rack missiles **or** every fitted hangar secondary (toggle with **5**).
     private func firePlayerSecondary() {
-        guard secondaryFireCooldown <= 0 else { return }
-
         switch player.bKeyMode {
         case .classicMissiles:
+            guard secondaryFireCooldown <= 0 else { return }
             firePlayerMissile()
         case .hangarSecondary:
-            if let sec = player.hangarSecondaryWeapon {
-                fireHangarSecondary(sec)
-            } else {
-                // Fitted but not owned, or empty — fall back with notice
-                let secID = player.shipDesign.loadout[.secondary] ?? "sec_none"
-                if secID != "sec_none", let sec = PartsCatalog.part(id: secID),
-                   player.ownedShipParts?.contains(sec.id) != true {
-                    flash("\(sec.name) not owned — buy at hangar, or press 5 for classic missiles.")
-                } else {
-                    flash("No hangar secondary — press 5 for classic missiles.")
-                    player.bKeyMode = .classicMissiles
-                }
-                audio.play(.hurt)
-                secondaryFireCooldown = 0.35
-            }
+            fireFittedHangarSecondaries()
         }
     }
 
-    private func fireHangarSecondary(_ part: ShipPart) {
+    private func fireFittedHangarSecondaries() {
+        let fitted = player.shipDesign.fittedSecondaryParts()
+        let parts = player.combatSecondaries
+        if parts.isEmpty {
+            if let sec = fitted.first {
+                flash("\(sec.name) not owned — buy at hangar, or press 5 for classic missiles.")
+            } else {
+                flash("No hangar secondary — press 5 for classic missiles.")
+                player.bKeyMode = .classicMissiles
+            }
+            audio.play(.hurt)
+            secondaryFireCooldown = 0.35
+            return
+        }
+        let ready = parts.filter { (secondaryGunCooldown[$0.id] ?? 0) <= 0 }
+        if ready.isEmpty { return }
+        var fired: [String] = []
+        var broke = false
+        for (index, part) in ready.enumerated() {
+            let offset = Float(index) - Float(ready.count - 1) / 2
+            switch fireHangarSecondary(part, muzzleLateral: offset * 7, announce: ready.count == 1) {
+            case .fired:
+                fired.append(part.name)
+            case .broke:
+                broke = true
+            case .skipped:
+                break
+            }
+        }
+        guard ready.count > 1 else { return }
+        if fired.count > 1 {
+            flash("Secondaries: \(fired.joined(separator: ", ")).")
+        } else if fired.count == 1 {
+            flash(fired[0])
+        } else if broke {
+            flash("Energy low — secondaries offline.")
+            audio.play(.hurt)
+        }
+    }
+
+    @discardableResult
+    private func fireHangarSecondary(_ part: ShipPart, muzzleLateral: Float = 0, announce: Bool = true) -> HangarShot {
         let dir = angleToVector(player.angle)
-        let muzzle = player.position + dir * 18
+        let muzzle = player.position + dir * 18 + angleToVector(player.angle + .pi / 2) * muzzleLateral
         let dmgScale = hangarWeaponMkMult
+        func arm(_ seconds: Float) {
+            secondaryGunCooldown[part.id] = seconds
+        }
+        func say(_ message: String) {
+            if announce { flash(message) }
+        }
+
+        func hush() {
+            if announce { audio.play(.hurt) }
+        }
 
         switch part.weaponType {
         case .missile:
@@ -2809,10 +3221,10 @@ final class GameEngine {
             if !useStock {
                 let energyCost = Float(max(8, part.energyDrain))
                 guard player.energy >= energyCost else {
-                    flash("Need missiles or \(Int(energyCost)) energy for \(part.name).")
-                    audio.play(.hurt)
-                    secondaryFireCooldown = 0.35
-                    return
+                    say("Need missiles or \(Int(energyCost)) energy for \(part.name).")
+                    hush()
+                    arm(0.35)
+                    return .broke
                 }
                 player.energy -= energyCost
             } else {
@@ -2839,9 +3251,9 @@ final class GameEngine {
                     speed: spd
                 ))
             }
-            secondaryFireCooldown = max(0.45, 1.0 / Float(max(0.25, part.fireRate)))
+            arm(max(0.45, 1.0 / Float(max(0.25, part.fireRate))))
             let lockName = lock?.name ?? "dumbfire"
-            flash("\(part.name) → \(lockName)  (\(useStock ? "\(player.missiles) msl" : "energy"))")
+            say("\(part.name) → \(lockName)  (\(useStock ? "\(player.missiles) msl" : "energy"))")
             audio.play(.hurt)
             for _ in 0..<5 {
                 particles.append(Particle(
@@ -2851,18 +3263,19 @@ final class GameEngine {
                     color: (1.0, 0.6, 0.2), size: 3
                 ))
             }
+            return .fired
 
         case .mine:
             // Hangar mines: drop without requiring outfit mine stock (energy cost)
             if spaceMineDropCooldown > 0 {
-                secondaryFireCooldown = 0.2
-                return
+                arm(0.2)
+                return .skipped
             }
             let energyCost = Float(max(6, part.energyDrain))
             if player.mineStock > 0 {
                 // Prefer stock if available
                 dropMine()
-                secondaryFireCooldown = max(0.5, 1.0 / Float(max(0.3, part.fireRate)))
+                arm(max(0.5, 1.0 / Float(max(0.3, part.fireRate))))
             } else if player.energy >= energyCost {
                 player.energy -= energyCost
                 let mine = SpaceMine(
@@ -2876,22 +3289,24 @@ final class GameEngine {
                 )
                 spaceMines.append(mine)
                 spaceMineDropCooldown = 0.8
-                secondaryFireCooldown = max(0.6, 1.0 / Float(max(0.3, part.fireRate)))
-                flash("\(part.name) deployed (energy).")
+                arm(max(0.6, 1.0 / Float(max(0.3, part.fireRate))))
+                say("\(part.name) deployed (energy).")
                 audio.play(.select)
             } else {
-                flash("Need mines (Outfit) or \(Int(energyCost)) energy.")
-                audio.play(.hurt)
-                secondaryFireCooldown = 0.35
+                say("Need mines (Outfit) or \(Int(energyCost)) energy.")
+                hush()
+                arm(0.35)
+                return .broke
             }
+            return .fired
 
         case .spread:
             let energyCost = Float(max(5, part.energyDrain))
             guard player.energy >= energyCost else {
-                flash("Energy low — \(part.name) offline.")
-                audio.play(.hurt)
-                secondaryFireCooldown = 0.3
-                return
+                say("Energy low — \(part.name) offline.")
+                hush()
+                arm(0.3)
+                return .broke
             }
             player.energy -= energyCost
             let count = max(3, part.projectileCount)
@@ -2912,16 +3327,17 @@ final class GameEngine {
                     kind: .pulse
                 ))
             }
-            secondaryFireCooldown = max(0.2, 1.0 / Float(max(0.4, part.fireRate)))
+            arm(max(0.2, 1.0 / Float(max(0.4, part.fireRate))))
             audio.play(.laser)
+            return .fired
 
         case .torpedo:
             let energyCost = Float(max(12, part.energyDrain))
             guard player.energy >= energyCost else {
-                flash("Energy low — \(part.name) offline.")
-                audio.play(.hurt)
-                secondaryFireCooldown = 0.35
-                return
+                say("Energy low — \(part.name) offline.")
+                hush()
+                arm(0.35)
+                return .broke
             }
             player.energy -= energyCost
             let speed: Float = part.projectileSpeed > 0 ? Float(part.projectileSpeed) : 280
@@ -2941,8 +3357,8 @@ final class GameEngine {
                 turnRate: 1.4,
                 speed: speed
             ))
-            secondaryFireCooldown = max(0.8, 1.0 / Float(max(0.2, part.fireRate)))
-            flash("\(part.name) launched.")
+            arm(max(0.8, 1.0 / Float(max(0.2, part.fireRate))))
+            say("\(part.name) launched.")
             audio.play(.hurt)
             for _ in 0..<6 {
                 particles.append(Particle(
@@ -2952,15 +3368,16 @@ final class GameEngine {
                     color: (1.0, 0.3, 1.0), size: 4
                 ))
             }
+            return .fired
 
         default:
             // Any other secondary: energy bolt
             let energyCost = Float(max(4, part.energyDrain))
             guard player.energy >= energyCost else {
-                flash("Energy low — \(part.name) offline.")
-                audio.play(.hurt)
-                secondaryFireCooldown = 0.3
-                return
+                say("Energy low — \(part.name) offline.")
+                hush()
+                arm(0.3)
+                return .broke
             }
             player.energy -= energyCost
             let speed: Float = part.projectileSpeed > 0 ? Float(part.projectileSpeed) : 500
@@ -2974,8 +3391,9 @@ final class GameEngine {
                 ownerID: nil,
                 kind: projectileKind(for: part.weaponType)
             ))
-            secondaryFireCooldown = max(0.25, 1.0 / Float(max(0.25, part.fireRate)))
+            arm(max(0.25, 1.0 / Float(max(0.25, part.fireRate))))
             audio.play(.laser)
+            return .fired
         }
     }
 
@@ -3084,6 +3502,10 @@ final class GameEngine {
             // AI behavior
             switch ship.faction {
             case .pirate:
+                if defenseWaveIDs.contains(ship.id) {
+                    updateDefenseWaveShip(&ship, dt: dt)
+                    break
+                }
                 let d = distance(ship.position, playerPos)
                 // High pirate rep or paid Umbra protection: largely ignore the player
                 let toleratePlayer = player.rep.repPirate >= 30 || player.protectionActive
@@ -3234,6 +3656,17 @@ final class GameEngine {
     private func updateLawEnforcementAI(_ ship: inout NPCShip, dt: Float, faction: Faction) {
         let playerPos = player.position
         let dPlayer = distance(ship.position, playerPos)
+        if ship.id == customsScannerID, customsActive, !player.isWanted {
+            let desired = angleToward(ship.position, playerPos)
+            ship.angle = lerpAngle(ship.angle, desired, 2.4 * dt)
+            let hold = ContractRules.customsHoldDistance
+            if dPlayer > hold + 40 {
+                ship.velocity += angleToVector(ship.angle) * 200 * dt
+            } else if dPlayer < hold - 30 {
+                ship.velocity -= angleToVector(ship.angle) * 80 * dt
+            }
+            return
+        }
         let rep = faction == .police ? player.rep.repPolice : player.rep.repMilitia
         let huntPlayer = player.isWanted && dPlayer < (500 + Float(player.wantedLevel) * 120)
 
@@ -3256,7 +3689,9 @@ final class GameEngine {
 
         // Hunt pirates (wider range when helping a reputable pilot)
         let pirateRange: Float = helpPlayer ? 750 : 600
-        if let pirate = npcs.first(where: { $0.isHostile && distance($0.position, ship.position) < pirateRange }) {
+        if let pirate = npcs.first(where: {
+            $0.isHostile && !defenseWaveIDs.contains($0.id) && distance($0.position, ship.position) < pirateRange
+        }) {
             let desired = angleToward(ship.position, pirate.position)
             ship.angle = lerpAngle(ship.angle, desired, 2.2 * dt)
             ship.velocity += angleToVector(ship.angle) * 150 * dt
@@ -3845,7 +4280,11 @@ final class GameEngine {
             } else {
                 // Friendly stations: shoot hostiles (pirates / aliens)
                 aimPos = npcs
-                    .filter({ $0.isHostile && distance($0.position, st.position) < st.defenseRange })
+                    .filter({
+                        $0.isHostile
+                            && distance($0.position, st.position) < st.defenseRange
+                            && !stationShouldHoldFire(on: $0.id, station: st)
+                    })
                     .min(by: { distance($0.position, st.position) < distance($1.position, st.position) })
                     .map(\.position)
             }
@@ -4145,7 +4584,7 @@ final class GameEngine {
                 } else {
                     player.log.piratesDestroyed += 1
                     progressCombatMissions(scanned: ship.scannedByPlayer, killedFaction: ship.faction)
-                    progressDefenseMissions()
+                    progressDefenseMissions(killAt: ship.position, shipID: ship.id)
                     var r = player.rep
                     r.adjust(police: 4, militia: 5, pirate: -6)
                     player.rep = r
@@ -4165,21 +4604,64 @@ final class GameEngine {
             if stationKill {
                 player.log.stationKillsAssisted += 1
             }
-            spawnLoot(at: ship.position, credits: ship.dropCredits, scrap: ship.dropScrap)
+            let extra = ContractRules.combatSalvage(
+                dropCredits: ship.dropCredits,
+                dropScrap: ship.dropScrap,
+                creditKill: creditKill,
+                isHostile: true,
+                isWingman: ship.isWingman,
+                isCapital: ship.isCapital,
+                isAlien: ship.isAlien,
+                roll: Int.random(in: 0..<100_000),
+                pick: Int.random(in: 0..<100_000),
+                ownedPartIDs: player.ownedShipParts ?? ShipDesign.freeStarterPartIDs
+            )
+            spawnLoot(
+                at: ship.position,
+                credits: ship.dropCredits,
+                scrap: ship.dropScrap,
+                commodity: extra.commodity,
+                commodityUnits: extra.units,
+                partID: extra.partID,
+                bonusCredits: extra.duplicateCredits
+            )
             if ship.isCapital {
-                flash("Capital ship destroyed! Massive salvage.")
-                postNews("\(currentSystemName): pirate capital \(ship.name) destroyed!")
+                if creditKill {
+                    markDefenseCapitalDefeated(ship.id)
+                    defenseWaveIDs = []
+                    if let station = defenseStationReady(forCapital: ship.id) {
+                        flash("\(ship.name) destroyed. Dock at \(station) to collect the defense.")
+                    } else {
+                        flash("Capital ship destroyed! Massive salvage.")
+                    }
+                    postNews("\(currentSystemName): pirate capital \(ship.name) destroyed!")
+                    player.log.capitalsDestroyed += 1
+                    player.storyCapitalKill = true
+                    var r = player.rep
+                    r.adjust(police: 12, militia: 15, pirate: -20)
+                    player.rep = r
+                    grantAchievement(.capitalSlayer)
+                    checkStoryProgress(context: "capital")
+                } else if activeMissions.contains(where: {
+                    $0.boundCapitalID == ship.id && !ContractRules.defenseReady(
+                        progress: $0.progress,
+                        target: $0.target,
+                        boundCapitalDefeated: $0.boundCapitalDefeated == true
+                    )
+                }) {
+                    // Station guns or a patrol erased the objective. The job stays open.
+                    defenseWaveIDs = []
+                    defenseWaveCooldown = 6
+                    flash("\(ship.name) went down without you. Another wave is inbound.")
+                    postNews("\(currentSystemName): \(ship.name) fell before the pilot could claim it. Defense still open.")
+                } else {
+                    flash("Capital ship destroyed! Massive salvage.")
+                    postNews("\(currentSystemName): pirate capital \(ship.name) destroyed!")
+                }
                 capitalAssaultActive = false
                 capitalAssaultStationName = nil
                 capitalAssaultTimer = 0
                 capitalEventTimer = Float.random(in: 120...200)
-                player.log.capitalsDestroyed += 1
-                player.storyCapitalKill = true
-                var r = player.rep
-                r.adjust(police: 12, militia: 15, pirate: -20)
-                player.rep = r
-                grantAchievement(.capitalSlayer)
-                checkStoryProgress(context: "capital")
             } else if stationKill {
                 flash("Station defenses destroyed a \(ship.name).")
             } else if creditKill, !ship.isAlien {
@@ -4285,10 +4767,10 @@ final class GameEngine {
 
     private func updateShieldRegen(_ dt: Float) {
         // Shields and weapons share capacitor energy. Engines do not.
-        // Radiation / ion storms suppress shield recharge and capacitor fill.
+        // Radiation slows shield recharge. An ion storm slows the plant and the shields.
         let e = environmentEffects
         let radSlow: Float = e.damagePerSec > 1 ? 0.15 : 1.0
-        let ionSlow: Float = e.energyDrainPerSec > 1 ? 0.2 : 1.0
+        let ionSlow = EnvironmentZone.ionShieldRegenMultiplier(drainPerSec: e.energyDrainPerSec)
         let regenMult = min(radSlow, ionSlow)
         // 1) Shield recharge draws energy — nearly off inside radiation
         if hurtFlash <= 0, player.shield < player.stats.maxShield, player.energy > 0.5, regenMult > 0.05 {
@@ -4303,9 +4785,12 @@ final class GameEngine {
                 player.shield = min(player.stats.maxShield, player.shield + actual)
             }
         }
-        // 2) Capacitor recharges — ion storms nearly stop fill
-        if player.energy < player.stats.maxEnergy, e.energyDrainPerSec < 8 {
-            let regen = player.stats.energyRegen * dt * ionSlow
+        // 2) Capacitor recharges. An ion storm slows the plant. It does not switch it off.
+        if player.energy < player.stats.maxEnergy {
+            let regen = EnvironmentZone.ionRegenPerSec(
+                drainPerSec: e.energyDrainPerSec,
+                energyRegen: player.stats.energyRegen
+            ) * dt
             player.energy = min(player.stats.maxEnergy, player.energy + regen)
         }
     }
@@ -4331,7 +4816,19 @@ final class GameEngine {
 
     private var lootPickupRange: Float { 36 }
 
-    private func spawnLoot(at position: SIMD2<Float>, credits: Int, scrap: Int) {
+    private func spawnLoot(
+        at position: SIMD2<Float>,
+        credits: Int,
+        scrap: Int,
+        commodity: Commodity? = nil,
+        commodityUnits: Int = 0,
+        partID: String? = nil,
+        bonusCredits: Int = 0
+    ) {
+        let units = commodityUnits > 0 ? commodityUnits : 0
+        let cargo = units > 0 ? commodity : nil
+        let bonus = max(0, bonusCredits)
+        guard credits > 0 || scrap > 0 || cargo != nil || partID != nil || bonus > 0 else { return }
         // Slight scatter so multiple drops don't stack perfectly
         let scatter = SIMD2(Float.random(in: -25...25), Float.random(in: -25...25))
         loot.append(LootDrop(
@@ -4340,8 +4837,12 @@ final class GameEngine {
             velocity: SIMD2(Float.random(in: -40...40), Float.random(in: -40...40)),
             credits: credits,
             scrap: scrap,
-            life: 28,
-            phase: Float.random(in: 0...(2 * .pi))
+            life: partID != nil ? 50 : 28,
+            phase: Float.random(in: 0...(2 * .pi)),
+            commodity: cargo,
+            commodityUnits: cargo == nil ? 0 : units,
+            partID: partID,
+            bonusCredits: bonus
         ))
     }
 
@@ -4394,33 +4895,117 @@ final class GameEngine {
 
     private func collectLoot(at index: Int) {
         guard index < loot.count else { return }
-        let drop = loot[index]
-        player.credits += drop.credits
-        player.log.lifetimeCreditsEarned += drop.credits
-        var scrapNote = ""
+        var drop = loot[index]
+        let hadExtra = drop.partID != nil || drop.bonusCredits > 0
+            || (drop.commodity != nil && drop.commodityUnits > 0)
+        if !hadExtra {
+            let payout = drop.credits
+            player.credits += payout
+            player.log.lifetimeCreditsEarned += payout
+            var scrapNote = ""
+            if drop.scrap > 0 {
+                if player.addCargo(.scrap, amount: drop.scrap) {
+                    scrapNote = " + \(drop.scrap) scrap"
+                } else {
+                    scrapNote = " (hold full — scrap lost)"
+                }
+            }
+            tractorSparkle(at: drop.position, color: (1.0, 0.85, 0.3))
+            flash("Tractor: +\(payout) cr\(scrapNote)")
+            loot.remove(at: index)
+            return
+        }
+
+        let rare = drop.partID != nil
+        var notes: [String] = []
+        if drop.credits > 0 {
+            player.credits += drop.credits
+            player.log.lifetimeCreditsEarned += drop.credits
+            notes.append("+\(drop.credits) cr")
+            drop.credits = 0
+        }
+        if drop.bonusCredits > 0 {
+            player.credits += drop.bonusCredits
+            player.log.lifetimeCreditsEarned += drop.bonusCredits
+            notes.append("owned gear +\(drop.bonusCredits) cr")
+            drop.bonusCredits = 0
+        }
         if drop.scrap > 0 {
             if player.addCargo(.scrap, amount: drop.scrap) {
-                scrapNote = " + \(drop.scrap) scrap"
+                notes.append("\(drop.scrap) scrap")
             } else {
-                scrapNote = " (hold full — scrap lost)"
+                notes.append("hold full — scrap lost")
             }
+            drop.scrap = 0
         }
+        if let partID = drop.partID, let part = PartsCatalog.part(id: partID) {
+            var owned = player.ownedShipParts ?? ShipDesign.freeStarterPartIDs
+            owned.formUnion(ShipDesign.freeStarterPartIDs)
+            if owned.contains(partID) {
+                let bonus = max(80, PartsCatalog.installCost(for: part) / 10)
+                player.credits += bonus
+                player.log.lifetimeCreditsEarned += bonus
+                notes.append("already own \(part.name) (+\(bonus) cr)")
+            } else {
+                owned.insert(partID)
+                player.ownedShipParts = owned
+                notes.append("\(part.name) — in the hangar")
+            }
+            drop.partID = nil
+        } else {
+            drop.partID = nil
+        }
+
+        var taken = 0
+        var left = 0
+        var cargoName = ""
+        if let commodity = drop.commodity, drop.commodityUnits > 0 {
+            cargoName = commodity.rawValue
+            while taken < drop.commodityUnits, player.addCargo(commodity, amount: 1) {
+                taken += 1
+            }
+            drop.commodityUnits -= taken
+            left = drop.commodityUnits
+            if taken > 0 { notes.append("\(taken) \(cargoName)") }
+            if left == 0 { drop.commodity = nil }
+        }
+
+        if notes.isEmpty, taken == 0, left > 0, drop.notedHoldFull {
+            loot[index] = drop
+            return
+        }
+        if left > 0 {
+            notes.append("hold full — \(left) \(cargoName) left outside")
+            drop.notedHoldFull = true
+        }
+        guard !notes.isEmpty else {
+            loot.remove(at: index)
+            return
+        }
+        let spark: (Float, Float, Float) = rare ? (0.75, 0.5, 1.0) : (0.45, 0.9, 1.0)
+        tractorSparkle(at: drop.position, color: spark)
+        flash("Tractor: " + notes.joined(separator: " · "))
+        if left > 0 {
+            loot[index] = drop
+        } else {
+            loot.remove(at: index)
+        }
+    }
+
+    private func tractorSparkle(at position: SIMD2<Float>, color: (Float, Float, Float)) {
         audio.play(.tractor)
-        // Tractor sparkle
         for _ in 0..<8 {
             let a = Float.random(in: 0...(2 * .pi))
             particles.append(Particle(
                 id: UUID(),
-                position: drop.position,
+                position: position,
                 velocity: angleToVector(a) * Float.random(in: 20...80),
                 life: Float.random(in: 0.2...0.45),
                 maxLife: 0.45,
-                color: (1.0, 0.85, 0.3),
+                color: color,
                 size: Float.random(in: 2...5)
             ))
         }
-        flash("Tractor: +\(drop.credits) cr\(scrapNote)")
-        loot.remove(at: index)
     }
 
     private func updateAsteroids(_ dt: Float) {
@@ -4642,6 +5227,7 @@ final class GameEngine {
     private func checkDeath() {
         if player.hull <= 0 {
             player.hull = 0
+            disengageAutopilot(reason: nil)
             phase = .dead
             spawnExplosion(at: player.position, big: true)
             audio.play(.explode)
@@ -4708,11 +5294,13 @@ final class GameEngine {
         case .station(let id):
             guard let st = currentSystem.stations.first(where: { $0.id == id }) else { return nil }
             return ResolvedNav(position: st.position, label: st.name,
-                               detail: st.faction, colorHint: "station")
+                               detail: navJobTitle.map { "Job · \($0)" } ?? st.faction,
+                               colorHint: "station")
         case .gate(let id):
             guard let g = currentSystem.gates.first(where: { $0.id == id }) else { return nil }
+            let detail = navJobTitle.map { "Job · \($0)" } ?? "→ \(g.destinationSystem)"
             return ResolvedNav(position: g.position, label: g.name,
-                               detail: "→ \(g.destinationSystem)", colorHint: "gate")
+                               detail: detail, colorHint: "gate")
         case .escort:
             guard let id = escortShipID, let h = npcs.first(where: { $0.id == id }) else { return nil }
             return ResolvedNav(position: h.position, label: h.name,
@@ -4720,7 +5308,25 @@ final class GameEngine {
         case .missionStation(let name):
             guard let st = currentSystem.stations.first(where: { $0.name == name }) else { return nil }
             return ResolvedNav(position: st.position, label: st.name,
-                               detail: "Mission dest", colorHint: "mission")
+                               detail: navJobTitle.map { "Job · \($0)" } ?? "Mission dest",
+                               colorHint: "mission")
+        case .site(let name):
+            if let planet = currentSystem.planets.first(where: { $0.name == name }) {
+                return ResolvedNav(position: planet.position, label: planet.name,
+                                   detail: navJobTitle.map { "Job · \($0)" } ?? "Survey",
+                                   colorHint: "mission")
+            }
+            if let wreck = currentSystem.wrecks.first(where: { $0.name == name }) {
+                return ResolvedNav(position: wreck.position, label: wreck.name,
+                                   detail: navJobTitle.map { "Job · \($0)" } ?? "Survey",
+                                   colorHint: "mission")
+            }
+            if let site = currentSystem.anomalies.first(where: { $0.name == name }) {
+                return ResolvedNav(position: site.position, label: site.name,
+                                   detail: navJobTitle.map { "Job · \($0)" } ?? "Survey",
+                                   colorHint: "mission")
+            }
+            return nil
         }
     }
 
@@ -4781,6 +5387,7 @@ final class GameEngine {
             case .gate(let id): key = "g:\(id)"
             case .escort: key = "escort"
             case .missionStation(let n): key = "m:\(n)"
+            case .site(let n): key = "site:\(n)"
             case .none: key = "none"
             }
             if seen.insert(key).inserted {
@@ -4810,12 +5417,18 @@ final class GameEngine {
         } else {
             navWaypoint = list[0]
         }
+        navJobTitle = nil
         announceNav()
     }
 
     private func clearNavWaypoint() {
         navWaypoint = nil
-        flash("Nav cleared.")
+        navJobTitle = nil
+        if let title = trackedMissionTitle {
+            flash("Nav cleared. [ ] returns to \(title).")
+        } else {
+            flash("Nav cleared.")
+        }
     }
 
     private func announceNav() {
@@ -4826,7 +5439,11 @@ final class GameEngine {
         let distStr = Self.formatNavDistance(m.distance)
         let turn = Int(m.turnDeg.rounded())
         let dir = turn > 8 ? "port \(abs(turn))°" : (turn < -8 ? "starboard \(abs(turn))°" : "nose-on")
-        flash("NAV → \(nav.label)  \(distStr)  \(dir)")
+        var msg = "NAV → \(nav.label)  \(distStr)  \(dir)"
+        if navJobTitle == nil, let title = trackedMissionTitle {
+            msg += "  ·  [ ] back to \(title)"
+        }
+        flash(msg)
     }
 
     static func formatNavDistance(_ d: Float) -> String {
@@ -4836,42 +5453,125 @@ final class GameEngine {
         return "\(Int(d))m"
     }
 
-    /// Auto-pick nearest station when jumping into a system (if no nav set).
+    /// After a jump, follow the tracked job's next gate or its drop-off.
     private func suggestNavOnArrival() {
-        // Pinned trade route takes priority for next hop
+        if routeTrackedJob(announce: false) { return }
         if applyPinnedRouteNav() { return }
-
-        if navWaypoint != nil {
-            // Drop invalid waypoints from previous system
-            if resolveNav() == nil {
-                navWaypoint = nil
-            } else {
-                return
-            }
-        }
-        // Prefer mission dest in this system
-        for m in activeMissions {
-            switch m.kind {
-            case .delivery(_, _, let destStation, let destSystem)
-                where destSystem == currentSystemName:
-                navWaypoint = .missionStation(name: destStation)
-                return
-            case .escort(let destStation, let destSystem, _)
-                where destSystem == currentSystemName:
-                navWaypoint = .missionStation(name: destStation)
-                return
-            case .stationDefense(let stationName, let system, _)
-                where system == currentSystemName:
-                navWaypoint = .missionStation(name: stationName)
-                return
-            default: break
-            }
-        }
+        if navWaypoint != nil, resolveNav() != nil { return }
+        navWaypoint = nil
+        navJobTitle = nil
         if let nearest = currentSystem.stations.min(by: {
             distance($0.position, player.position) < distance($1.position, player.position)
         }) {
             navWaypoint = .station(nearest.id)
         }
+    }
+
+    /// Next hop for a contract: the drop-off in its system, otherwise the gate that leaves this one.
+    private struct JobHop {
+        var waypoint: NavWaypoint?
+        var label: String
+        var holdInSystem: Bool
+    }
+
+    private func jobHop(for mission: Mission) -> JobHop? {
+        guard let dest = ContractRules.destination(for: mission.kind) else { return nil }
+        if currentSystemName == dest.system {
+            if let station = dest.station {
+                if let st = currentSystem.stations.first(where: { $0.name == station }) {
+                    return JobHop(waypoint: .station(st.id), label: st.name, holdInSystem: false)
+                }
+                return JobHop(waypoint: .missionStation(name: station), label: station, holdInSystem: false)
+            }
+            if let site = dest.site, position(for: .site(name: site)) != nil {
+                return JobHop(waypoint: .site(name: site), label: site, holdInSystem: false)
+            }
+            if dest.holdInSystem {
+                return JobHop(waypoint: nil, label: currentSystemName, holdInSystem: true)
+            }
+            if let nearest = currentSystem.stations.min(by: {
+                distance($0.position, player.position) < distance($1.position, player.position)
+            }) {
+                return JobHop(waypoint: .station(nearest.id), label: nearest.name, holdInSystem: false)
+            }
+            return nil
+        }
+        guard let gate = ContractRules.nextGate(toward: dest.system, from: currentSystemName, in: systems) else {
+            return nil
+        }
+        return JobHop(waypoint: .gate(gate.id), label: gate.name, holdInSystem: false)
+    }
+
+    private func position(for waypoint: NavWaypoint) -> SIMD2<Float>? {
+        switch waypoint {
+        case .station(let id):
+            return currentSystem.stations.first { $0.id == id }?.position
+        case .gate(let id):
+            return currentSystem.gates.first { $0.id == id }?.position
+        case .escort:
+            guard let id = escortShipID else { return nil }
+            return npcs.first { $0.id == id }?.position
+        case .missionStation(let name):
+            return currentSystem.stations.first { $0.name == name }?.position
+        case .site(let name):
+            if let planet = currentSystem.planets.first(where: { $0.name == name }) { return planet.position }
+            if let wreck = currentSystem.wrecks.first(where: { $0.name == name }) { return wreck.position }
+            if let site = currentSystem.anomalies.first(where: { $0.name == name }) { return site.position }
+            return nil
+        }
+    }
+
+    /// Point nav at the tracked contract. Returns false when that job has no route.
+    @discardableResult
+    private func routeTrackedJob(announce: Bool) -> Bool {
+        guard let id = trackedMissionID,
+              let mission = activeMissions.first(where: { $0.id == id }) else {
+            trackedMissionID = nil
+            return false
+        }
+        guard let hop = jobHop(for: mission) else { return false }
+        navJobTitle = mission.title
+        if hop.holdInSystem {
+            if resolveNav() == nil { navWaypoint = nil }
+            if announce { flash("Focus: \(mission.title) — work this system.") }
+            return true
+        }
+        guard let waypoint = hop.waypoint else { return false }
+        navWaypoint = waypoint
+        guard resolveNav() != nil else { return false }
+        if announce {
+            flash("Focus: \(mission.title) — NAV → \(hop.label)")
+        }
+        return true
+    }
+
+    /// Make this contract the one NAV follows. Does not flash.
+    private func applyJobFocus(_ mission: Mission) -> String {
+        trackedMissionID = mission.id
+        if routeTrackedJob(announce: false) {
+            if let nav = resolveNav() {
+                return "Focus: \(mission.title) — NAV → \(nav.label)"
+            }
+            return "Focus: \(mission.title) — work this system."
+        }
+        if ContractRules.destination(for: mission.kind) == nil {
+            navWaypoint = nil
+            navJobTitle = mission.title
+            return "Focus: \(mission.title). No fixed location — take them where you find them."
+        }
+        navJobTitle = mission.title
+        return "Focus: \(mission.title)."
+    }
+
+    private func cycleFocusedJob(_ delta: Int) {
+        let current = trackedMissionID.flatMap { id in activeMissions.firstIndex { $0.id == id } }
+        guard let index = ContractRules.nextFocusIndex(current: current, count: activeMissions.count, delta: delta) else {
+            flash("No active job to focus.")
+            audio.play(.hurt)
+            return
+        }
+        flash(applyJobFocus(activeMissions[index]))
+        audio.play(.select)
     }
 
     /// NAV for pinned route: gate toward next system, or station hop in-system.
@@ -5096,6 +5796,8 @@ final class GameEngine {
     }
 
     private func dock(at station: Station) {
+        disengageAutopilot(reason: nil)
+        clearCustomsRuntime()
         clearTradeLane()
         dockedStationID = station.id
         phase = .docked
@@ -5137,6 +5839,7 @@ final class GameEngine {
         progressExploreMissions(station: station.name)
         // Escort delivery check while docked
         tryCompleteEscortOnDock(station: station)
+        let defensePaid = tryCompleteDefenseOnDock(station: station)
         recordMarketIntel(for: dockedStation ?? station, system: currentSystemName)
         var msg = "Docked at \(station.name)."
         if station.isEnemyBase {
@@ -5151,7 +5854,9 @@ final class GameEngine {
         if player.loanOutstanding > 0 {
             msg += " Loan due \(Player.loanPaymentPerDock) cr."
         }
-        flash(msg)
+        if !defensePaid {
+            flash(msg)
+        }
         audio.play(.dock)
         player.log.docks += 1
         grantAchievement(.firstDock)
@@ -5196,12 +5901,16 @@ final class GameEngine {
         r.addWanted(1)
         r.adjust(police: -10, militia: -5, pirate: 5)
         if player.shipClass == .freighter {
-            r.shipClass = r.ownedShips.contains(.hybrid) ? .hybrid : (r.ownedShips.first ?? .hybrid)
+            let fallback: PlayerShipClass = r.ownedShips.contains(.hybrid) ? .hybrid : (r.ownedShips.first ?? .hybrid)
             r.ownedShips.remove(.freighter)
+            if !r.ownedShips.contains(fallback) { r.ownedShips.insert(.hybrid) }
             player.rep = r
-            player.applyUpgradeLevels()
-            trimCargoToCapacity()
-            flash("REPO: freighter seized for default. Back to \(player.shipClass.shortName).")
+            applyCareerChange(
+                to: player.rep.ownedShips.contains(fallback) ? fallback : .hybrid,
+                charge: nil,
+                refill: false,
+                prefix: "REPO: freighter seized."
+            )
             postNews("Shipyard repo teams claim a freighter for unpaid debt.")
         } else {
             r.ownedShips.remove(.freighter)
@@ -5266,6 +5975,8 @@ final class GameEngine {
         loot = []
         spaceMines = []
         targetID = nil
+        clearAssaultRuntime()
+        clearCustomsRuntime()
         camera = player.position
         spawnJumpEffect(at: player.position)
         if firstVisit {
@@ -5530,69 +6241,52 @@ final class GameEngine {
                 }
             }
             activeMissions.append(m)
-            stationMissions.remove(at: missionSelectIndex)
-            missionSelectIndex = min(missionSelectIndex, max(0, stationMissions.count + activeMissions.count - 1))
-            var acceptMsg = "Mission accepted: \(m.title)"
-            if m.isSmuggle == true { acceptMsg += " — contraband in hidden hold" }
-            if let t = m.timeRemaining { acceptMsg += " — \(Int(t))s remaining" }
-            flash(acceptMsg)
-            audio.play(.select)
-            switch m.kind {
-            case .escort:
-                beginEscortMission(m)
-                navWaypoint = .escort
-            case .delivery(_, _, let destStation, let destSystem):
-                if destSystem == currentSystemName {
-                    setNavToStationNamed(destStation)
-                } else if let gate = currentSystem.gates.first(where: { $0.destinationSystem == destSystem }) {
-                    navWaypoint = .gate(gate.id)
-                    flash("\(acceptMsg) — NAV to gate \(gate.name)")
-                } else if let gate = currentSystem.gates.min(by: {
-                    distance($0.position, player.position) < distance($1.position, player.position)
-                }) {
-                    navWaypoint = .gate(gate.id)
-                }
-            case .explore(let system):
-                if let gate = currentSystem.gates.first(where: { $0.destinationSystem == system }) {
-                    navWaypoint = .gate(gate.id)
-                }
-            case .stationDefense(let stationName, let system, _) where system == currentSystemName:
-                setNavToStationNamed(stationName)
-            case .freelaneRaid(_, let system, _):
-                if let gate = currentSystem.gates.first(where: { $0.destinationSystem == system }) {
-                    navWaypoint = .gate(gate.id)
-                    flash("Raid accepted — you are the hunter. NAV toward \(system).")
-                } else if system == currentSystemName {
-                    flash("Raid accepted — hit freighters on freelanes. Law will answer.")
-                }
-            case .survey(_, let system, _):
-                if system == currentSystemName {
-                    flash("Survey accepted — R near the target to plant the probe.")
-                } else if let gate = currentSystem.gates.first(where: { $0.destinationSystem == system }) {
-                    navWaypoint = .gate(gate.id)
-                    flash("Survey accepted — NAV toward \(system).")
-                }
-            default:
-                break
+            if case .stationDefense(let stationName, let system, _) = m.kind,
+               system == currentSystemName,
+               capitalAssaultActive,
+               capitalAssaultStationName == stationName,
+               let capital = npcs.first(where: \.isCapital) {
+                bindDefenseCapital(capital.id, station: stationName, system: system)
             }
-            _ = m
+            stationMissions.remove(at: missionSelectIndex)
+            missionSelectIndex = stationMissions.count + activeMissions.count - 1
+            if case .escort = m.kind {
+                beginEscortMission(m, announce: false)
+            }
+            let tracksRoute = ContractRules.destination(for: m.kind) != nil
+            if tracksRoute {
+                trackedMissionID = m.id
+                routeTrackedJob(announce: false)
+            }
+            let guide = jobGuide(for: m)
+            var acceptMsg = "\(m.title). \(guide.steps)"
+            if tracksRoute, let nav = resolveNav() {
+                acceptMsg += " NAV → \(nav.label)."
+            }
+            flash(acceptMsg)
+            messageTimer = 5.2
+            audio.play(.select)
         } else {
             let aidx = missionSelectIndex - offerCount
             guard aidx >= 0, aidx < activeMissions.count else { return }
+            if escortNeedsRelaunch(activeMissions[aidx]) {
+                relaunchMissingConvoy(activeMissions[aidx])
+                return
+            }
             tryCompleteMission(at: aidx)
         }
     }
 
     private func tryCompleteMission(at index: Int) {
         guard index < activeMissions.count else { return }
-        var m = activeMissions[index]
+        let m = activeMissions[index]
         guard let st = dockedStation else { return }
 
         switch m.kind {
         case .bounty, .patrol:
             if m.progress >= m.target {
                 completeMissionReward(m.reward, message: "Mission complete! +\(m.reward) cr")
-                activeMissions.remove(at: index)
+                removeActiveMission(at: index)
             } else {
                 flash("Progress \(m.progress)/\(m.target). Keep flying.")
             }
@@ -5621,11 +6315,11 @@ final class GameEngine {
             }
             let bonus = smuggle ? " (clean drop)" : ""
             completeMissionReward(m.reward, message: "Delivery complete! +\(m.reward) cr\(bonus)")
-            activeMissions.remove(at: index)
+            removeActiveMission(at: index)
         case .explore(let system):
             if currentSystemName == system {
                 completeMissionReward(m.reward, message: "Scout report filed! +\(m.reward) cr")
-                activeMissions.remove(at: index)
+                removeActiveMission(at: index)
             } else {
                 flash("Travel to \(system) and dock.")
             }
@@ -5634,21 +6328,22 @@ final class GameEngine {
                 flash("Report to \(stationName) in \(system).")
                 return
             }
-            let capitalDead = !npcs.contains(where: { $0.isCapital })
-            if m.progress >= m.target || (capitalDead && !capitalAssaultActive) {
-                completeMissionReward(m.reward, message: "Station defended! +\(m.reward) cr")
-                activeMissions.remove(at: index)
-                player.storyCapitalKill = true // defense counts for lane war
-                checkStoryProgress(context: "defense")
+            // Quiet space is not a win. Pay the kill count, or the capital bound to this defense.
+            if missionReadyToTurnIn(m) {
+                finishDefenseSuccess(at: index)
             } else {
-                flash("Defense progress \(m.progress)/\(m.target).")
+                flash("Defense \(m.progress)/\(m.target). The assault counts. So do hostiles inside the station guns.")
             }
         case .escort(let destStation, let destSystem, let haulerName):
             guard currentSystemName == destSystem, st.name == destStation else {
                 flash("Escort \(haulerName) to \(destStation), \(destSystem).")
                 return
             }
-            if m.progress >= m.target || escortHaulerNearStation(st) {
+            guard escortOwnsHauler(m.id) else {
+                flash("This contract's hauler is not with you. Relaunch it, or X to clear it.")
+                return
+            }
+            if m.progress >= m.target || escortHaulerNearStation(st, missionID: m.id) {
                 finishEscortSuccess(at: index)
             } else {
                 flash("Hauler not nearby — stay with \(haulerName) until arrival.")
@@ -5660,7 +6355,7 @@ final class GameEngine {
                 r.adjust(police: -8, militia: -10, pirate: 15)
                 player.rep = r
                 grantAchievement(.laneRaider)
-                activeMissions.remove(at: index)
+                removeActiveMission(at: index)
                 postNews("Lane raid settled — \(laneName) bleeds credits.")
             } else {
                 flash("Raid \(system): \(m.progress)/\(m.target) freighters on the freelanes.")
@@ -5676,10 +6371,28 @@ final class GameEngine {
             if (player.surveysCompleted ?? 0) >= 3 {
                 grantAchievement(.surveyorPro)
             }
-            activeMissions.remove(at: index)
+            removeActiveMission(at: index)
             postNews("Probe report accepted — \(targetName) chart data sold.")
         }
         _ = m
+    }
+
+    private func removeActiveMission(at index: Int) {
+        guard activeMissions.indices.contains(index) else { return }
+        let id = activeMissions[index].id
+        activeMissions.remove(at: index)
+        if trackedMissionID == id {
+            trackedMissionID = nil
+            navJobTitle = nil
+        }
+    }
+
+    private func clearTrackedIfGone() {
+        guard let id = trackedMissionID else { return }
+        if !activeMissions.contains(where: { $0.id == id }) {
+            trackedMissionID = nil
+            navJobTitle = nil
+        }
     }
 
     private func completeMissionReward(_ reward: Int, message: String) {
@@ -5739,6 +6452,10 @@ final class GameEngine {
         // 0 gun 1 drive 2 shield 3 power 4 cargo 5 repair 6 wingman 7 ship 8 fine
         // 9 missiles 10 insurance 11 loan 12 protection 13 mines 14 chaff 15 hangar
         // 16+ alien tech at Vael bases
+        if outfitSelectIndex != 7 {
+            pendingCareerClass = nil
+            pendingCareerJettison = [:]
+        }
         if let tech = alienTechAtOutfitRow(outfitSelectIndex) {
             buyAlienTech(tech)
             player.applyUpgradeLevels()
@@ -5779,6 +6496,9 @@ final class GameEngine {
         hangarDraft = player.shipDesign
         hangarSlot = .hull
         hangarPartIndex = 0
+        hangarUtilityBay = 0
+        hangarPrimaryBay = 0
+        hangarSecondaryBay = 0
         // Free starter kit only — premium guns stay locked until purchased
         var owned = player.ownedShipParts ?? ShipDesign.freeStarterPartIDs
         owned.formUnion(ShipDesign.freeStarterPartIDs)
@@ -5791,16 +6511,37 @@ final class GameEngine {
                 owned.insert(id) // hull/wings already fitted are owned
             }
         }
-        // If draft has unowned premium gun, show laser fitted until they buy
-        if let wid = hangarDraft.loadout[.weapon],
-           ShipDesign.purchasablePrimaryWeaponIDs.contains(wid),
-           !owned.contains(wid) {
-            hangarDraft.loadout[.weapon] = "wpn_laser"
+        for id in hangarDraft.extraUtilities where id != "util_none" {
+            owned.insert(id)
+        }
+        var primaries = hangarDraft.primaryModules(hardpointCount: player.primaryHardpointCountClamped)
+        for i in primaries.indices {
+            let id = primaries[i]
+            if id == "wpn_laser" || id == "wpn_none" { owned.insert(id) }
+            if ShipDesign.purchasablePrimaryWeaponIDs.contains(id), !owned.contains(id) {
+                primaries[i] = i == 0 ? "wpn_laser" : "wpn_none"
+            }
+        }
+        if let first = primaries.first {
+            hangarDraft.loadout[.weapon] = first
+            hangarDraft.extraPrimaries = Array(primaries.dropFirst())
+        }
+        var secondaries = hangarDraft.secondaryModules(hardpointCount: player.secondaryHardpointCountClamped)
+        for i in secondaries.indices {
+            let id = secondaries[i]
+            if id == "sec_none" { owned.insert(id) }
+            if id != "sec_none", !owned.contains(id) {
+                secondaries[i] = "sec_none"
+            }
+        }
+        if let first = secondaries.first {
+            hangarDraft.loadout[.secondary] = first
+            hangarDraft.extraSecondaries = Array(secondaries.dropFirst())
         }
         player.ownedShipParts = owned
         syncHangarPartIndex()
         phase = .hangar
-        flash("Hangar — free Pulse Laser; other guns cost credits. Enter buy · Esc finish.")
+        flash("Hangar — Primary, Secondary, Utility: F buys a bay, B picks which. Enter fits. Esc finish.")
         audio.play(.select)
         syncMusic()
     }
@@ -5817,7 +6558,18 @@ final class GameEngine {
 
     /// Credits to install `part` right now (0 if already equipped or already owned).
     func hangarInstallCost(for part: ShipPart) -> Int {
-        if hangarDraft.loadout[part.slot] == part.id { return 0 }
+        let fitted: Bool
+        switch part.slot {
+        case .utility:
+            fitted = hangarDraft.utilityModules(bayCount: player.utilityBayCountClamped).contains(part.id)
+        case .weapon:
+            fitted = hangarDraft.primaryModules(hardpointCount: player.primaryHardpointCountClamped).contains(part.id)
+        case .secondary:
+            fitted = hangarDraft.secondaryModules(hardpointCount: player.secondaryHardpointCountClamped).contains(part.id)
+        default:
+            fitted = hangarDraft.loadout[part.slot] == part.id
+        }
+        if fitted { return 0 }
         if player.ownedShipParts?.contains(part.id) == true { return 0 }
         return PartsCatalog.installCost(for: part)
     }
@@ -5875,6 +6627,10 @@ final class GameEngine {
         case Self.keyReturn, Self.keySpace:
             guard parts.indices.contains(hangarPartIndex) else { return }
             tryBuyHangarPart(parts[hangarPartIndex])
+        case Self.keyF:
+            tryBuyHangarBay()
+        case Self.keyB:
+            cycleHangarBay()
         case Self.keyR:
             tryRandomizeHangar()
         case Self.key1, Self.key2, Self.key3, Self.key4, Self.key5, Self.key6, Self.keyComma:
@@ -5891,8 +6647,170 @@ final class GameEngine {
         }
     }
 
+    private func hangarBayIndex() -> Int {
+        switch hangarSlot {
+        case .utility: return hangarUtilityBay
+        case .weapon: return hangarPrimaryBay
+        case .secondary: return hangarSecondaryBay
+        default: return 0
+        }
+    }
+
+    private func setHangarBayIndex(_ index: Int) {
+        switch hangarSlot {
+        case .utility: hangarUtilityBay = index
+        case .weapon: hangarPrimaryBay = index
+        case .secondary: hangarSecondaryBay = index
+        default: break
+        }
+    }
+
+    private func setHangarBayCount(_ count: Int) {
+        switch hangarSlot {
+        case .utility: player.utilityBayCount = count
+        case .weapon: player.primaryHardpointCount = count
+        case .secondary: player.secondaryHardpointCount = count
+        default: break
+        }
+    }
+
+    /// Modules on the chip that sells extra bays, or nil for a single-slot chip.
+    private func hangarBayRack() -> (modules: [String], emptyID: String, count: Int, cost: Int?, noun: String)? {
+        switch hangarSlot {
+        case .utility:
+            let count = player.utilityBayCountClamped
+            return (
+                hangarDraft.utilityModules(bayCount: count),
+                "util_none",
+                count,
+                PartsCatalog.utilityBayCost(owned: count),
+                "utility"
+            )
+        case .weapon:
+            let count = player.primaryHardpointCountClamped
+            return (
+                hangarDraft.primaryModules(hardpointCount: count),
+                "wpn_none",
+                count,
+                PartsCatalog.hardpointCost(owned: count),
+                "primary"
+            )
+        case .secondary:
+            let count = player.secondaryHardpointCountClamped
+            return (
+                hangarDraft.secondaryModules(hardpointCount: count),
+                "sec_none",
+                count,
+                PartsCatalog.hardpointCost(owned: count),
+                "secondary"
+            )
+        default:
+            return nil
+        }
+    }
+
+    private func storeHangarModules(_ modules: [String]) {
+        guard let first = modules.first else { return }
+        switch hangarSlot {
+        case .utility:
+            hangarDraft.loadout[.utility] = first
+            hangarDraft.extraUtilities = Array(modules.dropFirst())
+        case .weapon:
+            hangarDraft.loadout[.weapon] = first
+            hangarDraft.extraPrimaries = Array(modules.dropFirst())
+        case .secondary:
+            hangarDraft.loadout[.secondary] = first
+            hangarDraft.extraSecondaries = Array(modules.dropFirst())
+        default:
+            break
+        }
+    }
+
+    private func cycleHangarBay() {
+        guard let rack = hangarBayRack() else {
+            flash("Open Primary, Secondary, or Utility to pick a bay.")
+            audio.play(.select)
+            return
+        }
+        guard rack.count > 1 else {
+            flash("One \(rack.noun) bay. F buys another.")
+            audio.play(.select)
+            return
+        }
+        let next = (hangarBayIndex() + 1) % rack.count
+        setHangarBayIndex(next)
+        flash("Fitting \(rack.noun) bay \(next + 1) of \(rack.count).")
+        audio.play(.select)
+    }
+
+    private func tryBuyHangarBay() {
+        guard let rack = hangarBayRack() else {
+            flash("Open Primary, Secondary, or Utility to buy another bay.")
+            audio.play(.select)
+            return
+        }
+        guard let cost = rack.cost else {
+            flash("All \(rack.count) \(rack.noun) bays are installed.")
+            audio.play(.select)
+            return
+        }
+        guard player.credits >= cost else {
+            flash("Need \(cost) cr for \(rack.noun) bay \(rack.count + 1).")
+            audio.play(.hurt)
+            return
+        }
+        player.credits -= cost
+        setHangarBayCount(rack.count + 1)
+        var modules = rack.modules
+        modules.append(rack.emptyID)
+        storeHangarModules(modules)
+        setHangarBayIndex(modules.count - 1)
+        player.shipDesign = hangarDraft
+        player.applyUpgradeLevels()
+        flash("\(rack.noun.capitalized) bay \(modules.count) installed (−\(cost) cr). Enter fits a part there.")
+        audio.play(.win)
+    }
+
+    @discardableResult
+    private func tryFitHangarBay(_ part: ShipPart) -> Bool {
+        guard let rack = hangarBayRack() else { return false }
+        var modules = rack.modules
+        let bay = min(max(0, hangarBayIndex()), max(0, modules.count - 1))
+        guard modules.indices.contains(bay) else { return false }
+        if modules[bay] == part.id {
+            flash("Bay \(bay + 1) already has \(part.name).")
+            audio.play(.select)
+            return true
+        }
+        let cost = hangarInstallCost(for: part)
+        if cost > 0 {
+            guard player.credits >= cost else {
+                flash("Need \(cost) cr for \(part.name).")
+                audio.play(.hurt)
+                return false
+            }
+            player.credits -= cost
+            var owned = player.ownedShipParts ?? []
+            owned.insert(part.id)
+            player.ownedShipParts = owned
+            flash("Bay \(bay + 1): \(part.name) (−\(cost) cr).")
+            audio.play(.win)
+        } else {
+            flash("Bay \(bay + 1): \(part.name).")
+            audio.play(.select)
+        }
+        modules = PartsCatalog.fitHardpoint(modules: modules, bay: bay, partID: part.id, emptyID: rack.emptyID)
+        storeHangarModules(modules)
+        player.shipDesign = hangarDraft
+        player.applyUpgradeLevels()
+        return true
+    }
+
     @discardableResult
     private func tryBuyHangarPart(_ part: ShipPart) -> Bool {
+        if part.slot == .utility || part.slot == .weapon || part.slot == .secondary {
+            return tryFitHangarBay(part)
+        }
         if hangarDraft.loadout[part.slot] == part.id {
             flash("Already fitted: \(part.name).")
             audio.play(.select)
@@ -5917,6 +6835,10 @@ final class GameEngine {
         }
         hangarDraft.setPart(part)
         ensureHangarRequiredSlots()
+        return commitHangarFit(part)
+    }
+
+    private func commitHangarFit(_ part: ShipPart) -> Bool {
         // Livery → ship paint colors for modular art
         if part.slot == .paint {
             syncPaintJobFromHangarLivery(part.id)
@@ -5969,6 +6891,31 @@ final class GameEngine {
             flash("Random loadout (all parts owned).")
         }
         hangarDraft = trial
+        func dedupe(_ modules: [String], empty: String) -> [String] {
+            var mods = modules
+            var seen = Set<String>()
+            for i in mods.indices {
+                let id = mods[i]
+                if id == empty { continue }
+                if !seen.insert(id).inserted { mods[i] = empty }
+            }
+            return mods
+        }
+        let utilities = dedupe(hangarDraft.utilityModules(bayCount: player.utilityBayCountClamped), empty: "util_none")
+        if let first = utilities.first {
+            hangarDraft.loadout[.utility] = first
+            hangarDraft.extraUtilities = Array(utilities.dropFirst())
+        }
+        let primaries = dedupe(hangarDraft.primaryModules(hardpointCount: player.primaryHardpointCountClamped), empty: "wpn_none")
+        if let first = primaries.first {
+            hangarDraft.loadout[.weapon] = first
+            hangarDraft.extraPrimaries = Array(primaries.dropFirst())
+        }
+        let secondaries = dedupe(hangarDraft.secondaryModules(hardpointCount: player.secondaryHardpointCountClamped), empty: "sec_none")
+        if let first = secondaries.first {
+            hangarDraft.loadout[.secondary] = first
+            hangarDraft.extraSecondaries = Array(secondaries.dropFirst())
+        }
         ensureHangarRequiredSlots()
         player.shipDesign = hangarDraft
         player.applyUpgradeLevels()
@@ -6367,17 +7314,20 @@ final class GameEngine {
     }
 
     private func updateCapitalEvents(_ dt: Float) {
+        if defenseWaveCooldown > 0 { defenseWaveCooldown -= dt }
+        // An open defense keeps its capital. Withdrawal does not finish the job.
+        if defenseWaveIsContracted() { return }
+        if let mission = defenseMissingWave() {
+            if defenseWaveCooldown <= 0 {
+                startDefenseWave(for: mission)
+            }
+            return
+        }
         capitalEventTimer -= dt
         if capitalAssaultActive {
             capitalAssaultTimer -= dt
             if capitalAssaultTimer <= 0 {
-                capitalAssaultActive = false
-                capitalAssaultStationName = nil
-                // Despawn living capitals if timer expired without kill
-                npcs.removeAll { $0.isCapital }
-                postNews("\(currentSystemName): assault force withdrew.")
-                flash("Capital assault ended.")
-                capitalEventTimer = Float.random(in: 100...180)
+                endAmbientAssault()
             }
             return
         }
@@ -6389,13 +7339,186 @@ final class GameEngine {
         spawnCapitalAssault()
     }
 
+    /// Open station defense in this system whose capital is still flying.
+    private func defenseWaveIsContracted() -> Bool {
+        activeMissions.contains { mission in
+            guard case .stationDefense(_, let system, _) = mission.kind,
+                  system == currentSystemName,
+                  let id = mission.boundCapitalID,
+                  npcs.contains(where: { $0.id == id }) else { return false }
+            return !ContractRules.defenseReady(
+                progress: mission.progress,
+                target: mission.target,
+                boundCapitalDefeated: mission.boundCapitalDefeated == true
+            )
+        }
+    }
+
+    /// Open station defense here with no living capital. A quiet sky does not pay.
+    private func defenseMissingWave() -> Mission? {
+        let owed = activeMissions.filter { mission in
+            guard case .stationDefense(let stationName, let system, _) = mission.kind,
+                  system == currentSystemName,
+                  currentSystem.stations.contains(where: { $0.name == stationName }) else { return false }
+            let alive = mission.boundCapitalID.map { id in npcs.contains { $0.id == id } } ?? false
+            return ContractRules.defenseNeedsWave(
+                progress: mission.progress,
+                target: mission.target,
+                boundCapitalDefeated: mission.boundCapitalDefeated == true,
+                boundCapitalAlive: alive
+            )
+        }
+        if let id = trackedMissionID, let tracked = owed.first(where: { $0.id == id }) {
+            return tracked
+        }
+        return owed.first
+    }
+
+    private func startDefenseWave(for mission: Mission) {
+        guard case .stationDefense(let stationName, let system, _) = mission.kind,
+              system == currentSystemName,
+              let st = currentSystem.stations.first(where: { $0.name == stationName }) else { return }
+        let (capital, ids) = spawnDefenseWave(
+            at: st,
+            capitalName: ContractRules.defenseCapitalName(in: mission.description)
+        )
+        defenseWaveIDs = Set(ids)
+        capitalAssaultActive = true
+        capitalAssaultStationName = st.name
+        capitalAssaultTimer = 90
+        defenseWaveCooldown = 0
+        bindDefenseCapital(capital.id, station: st.name, system: system)
+        postNews("ALERT \(currentSystemName): \(capital.name) assaulting \(st.name)!")
+        flash("\(capital.name) is assaulting \(st.name). Destroy that capital, or hostiles inside the station guns.")
+        messageTimer = 6
+        audio.play(.hurt)
+    }
+
+    /// Capital and escorts just outside the turret ring, on the pilot's side of the station.
+    private func spawnDefenseWave(at st: Station, capitalName: String?) -> (capital: NPCShip, ids: [UUID]) {
+        let toPlayer = player.position - st.position
+        let angle = simd_length(toPlayer) > 80
+            ? atan2(toPlayer.y, toPlayer.x)
+            : Float.random(in: 0...(2 * .pi))
+        let dist = ContractRules.defenseWaveDistance(defenseRange: st.defenseRange)
+        let pos = st.position + angleToVector(angle) * dist
+        let capital = GalaxyBuilder.makePirateCapital(at: pos, name: capitalName)
+        npcs.append(capital)
+        var ids = [capital.id]
+        for k in 0..<3 {
+            let a = angle + Float(k) * 0.7 - 0.7
+            let raider = GalaxyBuilder.makeNPC(faction: .pirate, at: pos + angleToVector(a) * 140)
+            npcs.append(raider)
+            ids.append(raider.id)
+        }
+        return (capital, ids)
+    }
+
+    private func updateDefenseWaveShip(_ ship: inout NPCShip, dt: Float) {
+        guard let stationName = capitalAssaultStationName,
+              let st = currentSystem.stations.first(where: { $0.name == stationName }) else {
+            wander(&ship, dt: dt)
+            return
+        }
+        let playerDist = distance(player.position, st.position)
+        let engage = ContractRules.stationHoldsFireForDefenseWave(
+            playerDistance: playerDist, defenseRange: st.defenseRange)
+        if engage {
+            let d = distance(ship.position, player.position)
+            let desired = angleToward(ship.position, player.position)
+            ship.angle = lerpAngle(ship.angle, desired, 2.4 * dt)
+            ship.velocity += angleToVector(ship.angle) * (ship.isCapital ? 140 : 180) * dt
+            let fireRange: Float = ship.isCapital ? 520 : 420
+            if d < fireRange, ship.fireCooldown <= 0, abs(wrapAngle(desired - ship.angle)) < 0.45 {
+                fireNPC(&ship)
+            }
+            if d < 140 {
+                ship.velocity -= angleToVector(ship.angle) * 90 * dt
+            }
+            return
+        }
+        let out = simd_length(player.position - st.position) > 40
+            ? normalizeSafe(player.position - st.position)
+            : angleToVector(ship.angle)
+        let hold = st.position + out * ContractRules.defenseWaveDistance(defenseRange: st.defenseRange)
+        let desired = angleToward(ship.position, hold)
+        ship.angle = lerpAngle(ship.angle, desired, 1.6 * dt)
+        if distance(ship.position, hold) > 80 {
+            ship.velocity += angleToVector(ship.angle) * 120 * dt
+        }
+    }
+
+    private func stationShouldHoldFire(on shipID: UUID, station: Station) -> Bool {
+        guard defenseWaveIDs.contains(shipID), capitalAssaultStationName == station.name else { return false }
+        return ContractRules.stationHoldsFireForDefenseWave(
+            playerDistance: distance(player.position, station.position),
+            defenseRange: station.defenseRange
+        )
+    }
+
+    private func clearAssaultRuntime() {
+        capitalAssaultActive = false
+        capitalAssaultStationName = nil
+        capitalAssaultTimer = 0
+        defenseWaveIDs = []
+        defenseWaveCooldown = 0
+    }
+
+    /// Timer ran out on an assault that is not an open contract. No credit.
+    private func endAmbientAssault() {
+        capitalAssaultActive = false
+        capitalAssaultStationName = nil
+        npcs.removeAll { $0.isCapital && !defenseWaveIDs.contains($0.id) }
+        defenseWaveIDs = []
+        postNews("\(currentSystemName): assault force withdrew.")
+        flash("Capital assault ended.")
+        capitalEventTimer = Float.random(in: 100...180)
+    }
+
     private func spawnCapitalAssault() {
         guard let st = currentSystem.stations.randomElement() else { return }
+        let hasDefense = activeMissions.contains { mission in
+            if case .stationDefense = mission.kind { return true }
+            return false
+        }
+        let willOffer = activeMissions.count < 5 && !hasDefense
+        if willOffer {
+            let (capital, ids) = spawnDefenseWave(at: st, capitalName: nil)
+            defenseWaveIDs = Set(ids)
+            capitalAssaultActive = true
+            capitalAssaultStationName = st.name
+            capitalAssaultTimer = 90
+            postNews("ALERT \(currentSystemName): \(capital.name) assaulting \(st.name)!")
+            audio.play(.hurt)
+            let militiaBonus = (st.faction == "Militia" || currentSystemName == "Kestrel") && player.rep.repMilitia >= 20
+            let reward = militiaBonus ? 1400 : 900
+            var m = Mission(
+                id: UUID(),
+                title: "Defend \(st.name)",
+                description: "Destroy 4 hostiles near \(st.name), or destroy \(capital.name).\(militiaBonus ? " Militia retainer bonus." : "")",
+                kind: .stationDefense(stationName: st.name, system: currentSystemName, killsNeeded: 4),
+                reward: reward,
+                progress: 0,
+                target: 4,
+                completed: false,
+                offeredAtStation: st.name,
+                offeredAtSystem: currentSystemName
+            )
+            m.boundCapitalID = capital.id
+            activeMissions.append(m)
+            if trackedMissionID == nil {
+                trackedMissionID = m.id
+                _ = routeTrackedJob(announce: false)
+            }
+            bindDefenseCapital(capital.id, station: st.name, system: currentSystemName)
+            flash("Defense contract: Defend \(st.name). \(capital.name) is assaulting — destroy that capital, or hostiles inside the station guns.")
+            messageTimer = 6
+            return
+        }
         let angle = Float.random(in: 0...(2 * .pi))
         let pos = st.position + angleToVector(angle) * 550
         let capital = GalaxyBuilder.makePirateCapital(at: pos)
         npcs.append(capital)
-        // Support raiders
         for k in 0..<3 {
             let a = angle + Float(k) * 0.7
             npcs.append(GalaxyBuilder.makeNPC(faction: .pirate, at: pos + angleToVector(a) * 120))
@@ -6406,39 +7529,79 @@ final class GameEngine {
         postNews("ALERT \(currentSystemName): \(capital.name) assaulting \(st.name)!")
         flash("Pirate capital inbound on \(st.name)!")
         audio.play(.hurt)
+        bindDefenseCapital(capital.id, station: st.name, system: currentSystemName)
+    }
 
-        // Offer defense contract if mission log has room
-        if activeMissions.count < 5,
-           !activeMissions.contains(where: {
-               if case .stationDefense = $0.kind { return true }
-               return false
-           }) {
-            let militiaBonus = (st.faction == "Militia" || currentSystemName == "Kestrel") && player.rep.repMilitia >= 20
-            let reward = militiaBonus ? 1400 : 900
-            let m = Mission(
-                id: UUID(),
-                title: "Defend \(st.name)",
-                description: "Destroy 4 hostiles (or the capital) near \(st.name).\(militiaBonus ? " Militia retainer bonus." : "")",
-                kind: .stationDefense(stationName: st.name, system: currentSystemName, killsNeeded: 4),
-                reward: reward,
-                progress: 0,
-                target: 4,
-                completed: false,
-                offeredAtStation: st.name,
-                offeredAtSystem: currentSystemName
-            )
-            activeMissions.append(m)
-            flash("Defense contract auto-accepted: Defend \(st.name).")
+    /// Tie this assault's capital to defense jobs at the station. A later withdrawal does not count.
+    private func bindDefenseCapital(_ id: UUID, station: String, system: String) {
+        for i in activeMissions.indices {
+            guard case .stationDefense(let stationName, let jobSystem, _) = activeMissions[i].kind else { continue }
+            guard stationName == station, jobSystem == system else { continue }
+            if activeMissions[i].boundCapitalDefeated == true { continue }
+            activeMissions[i].boundCapitalID = id
         }
     }
 
-    private func progressDefenseMissions() {
-        for i in activeMissions.indices {
-            if case .stationDefense(_, let system, _) = activeMissions[i].kind,
-               system == currentSystemName {
-                activeMissions[i].progress = min(activeMissions[i].target, activeMissions[i].progress + 1)
-            }
+    private func markDefenseCapitalDefeated(_ id: UUID) {
+        for i in activeMissions.indices where activeMissions[i].boundCapitalID == id {
+            activeMissions[i].boundCapitalDefeated = true
+            activeMissions[i].progress = ContractRules.defenseProgressAfterCapital(
+                progress: activeMissions[i].progress,
+                target: activeMissions[i].target
+            )
         }
+    }
+
+    /// Station named on a defense this capital just finished. Nil for a capital with no contract.
+    private func defenseStationReady(forCapital id: UUID) -> String? {
+        for mission in activeMissions {
+            guard mission.boundCapitalID == id, missionReadyToTurnIn(mission),
+                  case .stationDefense(let stationName, _, _) = mission.kind else { continue }
+            return stationName
+        }
+        return nil
+    }
+
+    private func progressDefenseMissions(killAt position: SIMD2<Float>, shipID: UUID) {
+        for i in activeMissions.indices {
+            guard case .stationDefense(let stationName, let system, _) = activeMissions[i].kind,
+                  system == currentSystemName,
+                  let station = currentSystem.stations.first(where: { $0.name == stationName }) else { continue }
+            let inRing = ContractRules.defenseKillCounts(
+                distance: distance(position, station.position),
+                range: station.defenseRange
+            )
+            let waveHit = ContractRules.defenseWaveCredits(
+                shipInWave: defenseWaveIDs.contains(shipID),
+                waveStation: capitalAssaultStationName,
+                missionStation: stationName
+            )
+            let contractTarget = waveHit || activeMissions[i].boundCapitalID == shipID
+            guard ContractRules.defenseKillCredits(inRing: inRing, isContractTarget: contractTarget) else { continue }
+            activeMissions[i].progress = min(activeMissions[i].target, activeMissions[i].progress + 1)
+        }
+    }
+
+    /// A won defense pays on docking at its station, the same way an escort pays on arrival.
+    private func tryCompleteDefenseOnDock(station: Station) -> Bool {
+        var paid = false
+        for idx in activeMissions.indices.reversed() {
+            guard case .stationDefense(let name, let system, _) = activeMissions[idx].kind else { continue }
+            guard system == currentSystemName, name == station.name,
+                  missionReadyToTurnIn(activeMissions[idx]) else { continue }
+            finishDefenseSuccess(at: idx)
+            paid = true
+        }
+        return paid
+    }
+
+    private func finishDefenseSuccess(at index: Int) {
+        guard index < activeMissions.count else { return }
+        let mission = activeMissions[index]
+        completeMissionReward(mission.reward, message: "Station defended! +\(mission.reward) cr")
+        removeActiveMission(at: index)
+        player.storyCapitalKill = true
+        checkStoryProgress(context: "defense")
     }
 
     private func cyclePaint(_ delta: Int) {
@@ -6553,15 +7716,26 @@ final class GameEngine {
         shipClassPreview = all[(i + delta + all.count) % all.count]
         let owned = player.rep.ownedShips.contains(shipClassPreview) || shipClassPreview == .hybrid
         if owned {
+            pendingCareerClass = nil
+            pendingCareerJettison = [:]
             if shipClassPreview == player.shipClass {
-                flash("Career: \(shipClassPreview.displayName) (active) · hangar frame is separate")
+                flash("Career: \(shipClassPreview.displayName) (active) · this role keeps its hangar fit")
             } else {
-                flash("Career: \(shipClassPreview.displayName) — Enter swap · Mk kept · re-fit hangar parts after")
+                flash("Career: \(shipClassPreview.displayName) — Enter swap · Mk kept · fit is remembered")
             }
         } else {
-            flash("Career: \(shipClassPreview.displayName) — \(shipClassPreview.purchaseCost) cr · Mk kept · re-fit hangar after buy")
+            pendingCareerClass = nil
+            pendingCareerJettison = [:]
+            flash("Career: \(shipClassPreview.displayName) — \(shipClassPreview.purchaseCost) cr · Mk kept · fit is remembered")
         }
         audio.play(.select)
+    }
+
+    /// Shown on the career row while a smaller hold is waiting for a second Enter.
+    var careerConfirmLine: String? {
+        guard pendingCareerClass == shipClassPreview, !pendingCareerJettison.isEmpty else { return nil }
+        let list = ContractRules.cargoList(pendingCareerJettison)
+        return "Would jettison \(list). Enter again to confirm."
     }
 
     private func purchaseOrSwapShip() {
@@ -6569,79 +7743,334 @@ final class GameEngine {
         var r = player.rep
         if !r.ownedShips.contains(.hybrid) {
             r.ownedShips.insert(.hybrid)
+            player.rep = r
         }
-        if r.ownedShips.contains(choice) {
-            if choice == player.shipClass {
-                flash("Already on \(choice.displayName) career. Open Ship Hangar to re-fit parts.")
+        let owned = player.rep.ownedShips.contains(choice)
+        if owned, choice == player.shipClass {
+            pendingCareerClass = nil
+            pendingCareerJettison = [:]
+            flash("Already on \(choice.displayName). This role keeps its hangar fit.")
+            return
+        }
+        if !owned {
+            let cost = choice.purchaseCost
+            guard player.credits >= cost else {
+                pendingCareerClass = nil
+                pendingCareerJettison = [:]
+                flash("Need \(cost) cr for \(choice.displayName) career.")
+                audio.play(.hurt)
                 return
             }
-            // Keep Mk levels; class preset replaces modular loadout (owned parts stay owned)
-            r.shipClass = choice
-            player.rep = r
-            player.applyUpgradeLevels()
-            player.shipDesign = ShipDesign.preset(for: choice, paint: player.paintJob)
-            trimCargoToCapacity()
-            flash("Career → \(choice.displayName). Mk kept · re-fit hangar parts after swap.")
+        }
+        let drop = ContractRules.jettison(
+            cargo: player.cargo,
+            capacity: player.cargoCapacity(forCareer: choice)
+        )
+        if ContractRules.cargoConfirmNeeded(
+            pendingClass: pendingCareerClass?.rawValue,
+            pendingDrop: pendingCareerJettison,
+            choice: choice.rawValue,
+            drop: drop
+        ) {
+            pendingCareerClass = choice
+            pendingCareerJettison = drop
+            flash("\(choice.displayName) hold is smaller. Would jettison \(ContractRules.cargoList(drop)). Enter again to confirm.")
+            audio.play(.select)
+            return
+        }
+        applyCareerChange(
+            to: choice,
+            charge: owned ? nil : choice.purchaseCost,
+            refill: !owned,
+            prefix: nil
+        )
+        if owned {
             postNews("Career change: now flying \(choice.displayName) role.")
-            audio.play(.win)
-            return
+        } else {
+            postNews("Shipyard: pilot unlocked \(choice.displayName) career.")
         }
-        let cost = choice.purchaseCost
-        guard player.credits >= cost else {
-            flash("Need \(cost) cr for \(choice.displayName) career.")
-            audio.play(.hurt)
-            return
-        }
-        player.credits -= cost
-        r.ownedShips.insert(choice)
-        r.shipClass = choice
-        player.rep = r
-        player.applyUpgradeLevels()
-        player.shipDesign = ShipDesign.preset(for: choice, paint: player.paintJob)
-        // Fresh career: full hull/shields for new profile
-        player.hull = player.stats.maxHull
-        player.shield = player.stats.maxShield
-        trimCargoToCapacity()
-        flash("Career unlocked: \(choice.displayName) (−\(cost) cr). Mk kept · re-fit hangar parts after swap.")
-        postNews("Shipyard: pilot unlocked \(choice.displayName) career.")
         audio.play(.win)
     }
 
-    private func trimCargoToCapacity() {
-        // Drop excess cargo when swapping to a smaller hold
-        while player.cargoUsed > player.stats.cargoCapacity + 0.01, let (c, n) = player.cargo.first, n > 0 {
-            _ = player.removeCargo(c, amount: 1)
+    private func applyCareerChange(to choice: PlayerShipClass, charge: Int?, refill: Bool, prefix: String?) {
+        let remembered = player.careerLoadouts?[choice.rawValue] != nil
+        let drop = ContractRules.jettison(
+            cargo: player.cargo,
+            capacity: player.cargoCapacity(forCareer: choice)
+        )
+        player.rememberCareerLoadout()
+        var r = player.rep
+        if let charge {
+            player.credits -= charge
+            r.ownedShips.insert(choice)
         }
-        if player.cargoUsed > player.stats.cargoCapacity {
-            flash("Excess cargo jettisoned to fit hold.")
+        r.shipClass = choice
+        player.rep = r
+        player.shipDesign = player.designForCareer(choice)
+        player.applyUpgradeLevels()
+        if refill {
+            player.hull = player.stats.maxHull
+            player.shield = player.stats.maxShield
+        }
+        var notes: [String] = []
+        for commodity in Commodity.allCases {
+            guard let count = drop[commodity], count > 0 else { continue }
+            _ = player.removeCargo(commodity, amount: count)
+            notes.append("\(count) \(commodity.rawValue)")
+        }
+        pendingCareerClass = nil
+        pendingCareerJettison = [:]
+        let fitNote = remembered ? "hangar fit restored" : "starter hangar fit"
+        let head = prefix ?? "Career → \(choice.displayName)."
+        if notes.isEmpty {
+            flash("\(head) Mk kept · \(fitNote).")
+        } else {
+            flash("\(head) Jettisoned \(notes.joined(separator: ", ")). \(fitNote).")
         }
     }
 
-    private func beginEscortMission(_ m: Mission) {
+    private func beginEscortMission(_ m: Mission, announce: Bool) {
         guard case .escort(_, _, let haulerName) = m.kind else { return }
-        // Spawn protected hauler near player / station
         let offset = angleToVector(player.angle + 0.8) * 100
-        var hauler = GalaxyBuilder.makeCargoShip(at: player.position + offset)
-        // Prefer bulk/tanker silhouette
-        if Float.random(in: 0...1) < 0.5 {
-            hauler = GalaxyBuilder.makeNPC(faction: .trader, at: player.position + offset)
-        }
-        hauler.name = haulerName
-        hauler.hull = max(hauler.hull, 100)
-        hauler.maxHull = max(hauler.maxHull, 100)
-        hauler.shield = max(hauler.shield, 45)
-        hauler.maxShield = max(hauler.maxShield, 45)
-        hauler.cargoPodsRemaining = max(3, hauler.cargoPodsRemaining)
-        escortShipID = hauler.id
-        escortMissionID = m.id
+        spawnEscortHauler(name: haulerName, at: player.position + offset, missionID: m.id, restored: nil)
         escortAmbushTimer = Float.random(in: 10...18)
-        npcs.append(hauler)
-        flash("Convoy online: protect \(haulerName). Stay close through freelanes.")
+        if announce {
+            flash("Convoy online: protect \(haulerName). Stay close through freelanes.")
+        }
         postNews("Escort contract: \(haulerName) under your protection.")
     }
 
-    private func escortHaulerNearStation(_ st: Station) -> Bool {
-        guard let id = escortShipID,
+    private func spawnEscortHauler(name: String, at pos: SIMD2<Float>, missionID: UUID, restored: EscortConvoyState?) {
+        var hauler = GalaxyBuilder.makeCargoShip(at: pos)
+        hauler.name = name
+        if let restored {
+            hauler.hull = restored.hull
+            hauler.maxHull = max(restored.maxHull, restored.hull)
+            hauler.shield = restored.shield
+            hauler.maxShield = max(restored.maxShield, restored.shield)
+            if let hull = HullType(rawValue: restored.hullType) {
+                hauler.hullType = hull
+            }
+            hauler.speed = restored.speed
+            hauler.radius = restored.radius
+        } else {
+            hauler.hull = max(hauler.hull, 100)
+            hauler.maxHull = max(hauler.maxHull, 100)
+            hauler.shield = max(hauler.shield, 45)
+            hauler.maxShield = max(hauler.maxShield, 45)
+        }
+        hauler.cargoPodsRemaining = max(3, hauler.cargoPodsRemaining)
+        hauler.velocity = .zero
+        hauler.onTradeLane = false
+        hauler.tradeLaneID = nil
+        escortShipID = hauler.id
+        escortMissionID = missionID
+        npcs.append(hauler)
+    }
+
+    private func captureEscortConvoy() -> EscortConvoyState? {
+        guard let mid = escortMissionID,
+              activeMissions.contains(where: { $0.id == mid }),
+              let eid = escortShipID,
+              let hauler = npcs.first(where: { $0.id == eid }) else { return nil }
+        return EscortConvoyState(
+            missionID: mid,
+            haulerName: hauler.name,
+            hull: hauler.hull,
+            maxHull: hauler.maxHull,
+            shield: hauler.shield,
+            maxShield: hauler.maxShield,
+            hullType: hauler.hullType.rawValue,
+            speed: hauler.speed,
+            radius: hauler.radius
+        )
+    }
+
+    private func restoreEscortHauler(_ state: EscortConvoyState) {
+        let offset = angleToVector(player.angle + 0.8) * 100
+        spawnEscortHauler(
+            name: state.haulerName,
+            at: player.position + offset,
+            missionID: state.missionID,
+            restored: state
+        )
+        escortAmbushTimer = Float.random(in: 8...16)
+    }
+
+    private func escortHaulerIsAlive() -> Bool {
+        guard let id = escortShipID else { return false }
+        return npcs.contains { $0.id == id }
+    }
+
+    /// The live hauler belongs to this contract, not to whichever escort happens to be in the log.
+    private func escortOwnsHauler(_ missionID: UUID) -> Bool {
+        ContractRules.escortHaulerOwns(
+            missionID: missionID,
+            liveMissionID: escortMissionID,
+            haulerAlive: escortHaulerIsAlive()
+        )
+    }
+
+    func escortNeedsRelaunch(_ mission: Mission) -> Bool {
+        guard case .escort = mission.kind else { return false }
+        return ContractRules.escortNeedsRecovery(
+            missionID: mission.id,
+            liveMissionID: escortMissionID,
+            haulerAlive: escortHaulerIsAlive()
+        )
+    }
+
+    var anyEscortNeedsRelaunch: Bool {
+        activeMissions.contains { escortNeedsRelaunch($0) }
+    }
+
+    var trackedMissionTitle: String? {
+        guard let id = trackedMissionID else { return nil }
+        return activeMissions.first { $0.id == id }?.title
+    }
+
+    /// Cargo aboard for a haul, or kill progress for every other job.
+    func missionCountLabel(_ mission: Mission) -> String {
+        if case .delivery(let commodity, let amount, _, _) = mission.kind {
+            let have = mission.isSmuggle == true
+                ? player.smuggleHold[commodity, default: 0]
+                : player.cargo[commodity, default: 0]
+            return "\(min(have, amount))/\(amount)"
+        }
+        return "\(mission.progress)/\(mission.target)"
+    }
+
+    func missionBoardTag(_ mission: Mission) -> String {
+        if escortNeedsRelaunch(mission) { return "Relaunch" }
+        if case .delivery(let commodity, let amount, let destStation, let destSystem) = mission.kind {
+            let have = mission.isSmuggle == true
+                ? player.smuggleHold[commodity, default: 0]
+                : player.cargo[commodity, default: 0]
+            if ContractRules.deliveryReady(
+                have: have, amount: amount,
+                hereStation: dockedStation?.name, hereSystem: currentSystemName,
+                destStation: destStation, destSystem: destSystem
+            ) {
+                return "Turn in"
+            }
+            return missionCountLabel(mission)
+        }
+        if missionReadyToTurnIn(mission) { return "Turn in" }
+        return "\(mission.progress)/\(mission.target)"
+    }
+
+    func jobGuide(for mission: Mission) -> ContractRules.JobGuide {
+        let cargoHave: Int
+        if case .delivery(let commodity, _, _, _) = mission.kind {
+            cargoHave = mission.isSmuggle == true
+                ? player.smuggleHold[commodity, default: 0]
+                : player.cargo[commodity, default: 0]
+        } else {
+            cargoHave = 0
+        }
+        let scan = mission.requiresScan != false
+        return ContractRules.jobGuide(
+            kind: mission.kind,
+            smuggle: mission.isSmuggle == true,
+            timed: mission.timeLimit != nil || mission.timeRemaining != nil,
+            requiresScan: scan,
+            progress: mission.progress,
+            target: mission.target,
+            cargoHave: cargoHave,
+            ready: missionReadyToTurnIn(mission),
+            needsRecovery: escortNeedsRelaunch(mission),
+            hereStation: dockedStation?.name,
+            hereSystem: currentSystemName
+        )
+    }
+
+    func missionReadyToTurnIn(_ mission: Mission) -> Bool {
+        switch mission.kind {
+        case .bounty, .patrol, .freelaneRaid, .survey:
+            return mission.progress >= mission.target
+        case .delivery:
+            return false
+        case .explore:
+            return mission.progress >= 1
+        case .escort:
+            return mission.progress >= 1 && !escortNeedsRelaunch(mission)
+        case .stationDefense:
+            return ContractRules.defenseReady(
+                progress: mission.progress,
+                target: mission.target,
+                boundCapitalDefeated: mission.boundCapitalDefeated == true
+            )
+        }
+    }
+
+    private func escortRecoveryNotice() -> String? {
+        guard let mission = activeMissions.first(where: { escortNeedsRelaunch($0) }) else { return nil }
+        return "\(mission.title): convoy was not in this log. Dock → Missions, select it — Enter relaunches the hauler, X clears the job."
+    }
+
+    private func relaunchMissingConvoy(_ mission: Mission) {
+        guard case .escort(_, _, let haulerName) = mission.kind else { return }
+        if let live = escortMissionID, live != mission.id, escortOwnsHauler(live) {
+            flash("Already escorting a convoy. Finish that run before relaunching \(haulerName).")
+            audio.play(.hurt)
+            return
+        }
+        beginEscortMission(mission, announce: false)
+        trackedMissionID = mission.id
+        var msg = "Convoy relaunched: \(haulerName) is beside you."
+        if routeTrackedJob(announce: false), let nav = resolveNav() {
+            msg += " NAV → \(nav.label)."
+        }
+        flash(msg)
+        audio.play(.select)
+    }
+
+    private func trackSelectedMission() {
+        let offerCount = stationMissions.count
+        guard missionSelectIndex >= offerCount else {
+            flash("Accept the contract, then it can be tracked.")
+            return
+        }
+        let index = missionSelectIndex - offerCount
+        guard activeMissions.indices.contains(index) else { return }
+        let mission = activeMissions[index]
+        if trackedMissionID == mission.id {
+            trackedMissionID = nil
+            navJobTitle = nil
+            flash("Stopped focusing \(mission.title).")
+            audio.play(.select)
+            return
+        }
+        flash(applyJobFocus(mission))
+        audio.play(.select)
+    }
+
+    private func clearMissingEscortSelection() {
+        let offerCount = stationMissions.count
+        guard missionSelectIndex >= offerCount else { return }
+        let index = missionSelectIndex - offerCount
+        guard activeMissions.indices.contains(index) else { return }
+        let mission = activeMissions[index]
+        guard escortNeedsRelaunch(mission) else {
+            flash("The convoy is with you. Finish the run to get paid.")
+            return
+        }
+        removeActiveMission(at: index)
+        if escortMissionID == mission.id {
+            if let id = escortShipID {
+                npcs.removeAll { $0.id == id }
+            }
+            escortShipID = nil
+            escortMissionID = nil
+        }
+        missionSelectIndex = min(missionSelectIndex, max(0, stationMissions.count + activeMissions.count - 1))
+        flash("Escort cleared. The hauler was not in this log, so there is no pay and no penalty.")
+        audio.play(.select)
+    }
+
+    private func escortHaulerNearStation(_ st: Station, missionID: UUID) -> Bool {
+        guard escortOwnsHauler(missionID),
+              let id = escortShipID,
               let hauler = npcs.first(where: { $0.id == id }) else { return false }
         return distance(hauler.position, st.position) < st.dockRadius + 120
             && distance(player.position, hauler.position) < 700
@@ -6652,7 +8081,7 @@ final class GameEngine {
               let idx = activeMissions.firstIndex(where: { $0.id == mid }),
               case .escort(let destStation, let destSystem, _) = activeMissions[idx].kind else { return }
         guard currentSystemName == destSystem, station.name == destStation else { return }
-        if escortHaulerNearStation(station) {
+        if escortHaulerNearStation(station, missionID: mid) {
             finishEscortSuccess(at: idx)
         }
     }
@@ -6660,26 +8089,27 @@ final class GameEngine {
     private func finishEscortSuccess(at index: Int) {
         guard index < activeMissions.count else { return }
         let m = activeMissions[index]
+        guard escortOwnsHauler(m.id), let id = escortShipID else {
+            flash("This contract's hauler is not with you.")
+            return
+        }
         completeMissionReward(m.reward, message: "Convoy delivered! +\(m.reward) cr")
         var r = player.rep
         r.adjust(police: 3, militia: 6, pirate: -2)
         player.rep = r
         player.log.freightersSaved += 1
         grantAchievement(.freighterGuardian)
-        // Despawn hauler (docked)
-        if let id = escortShipID {
-            npcs.removeAll { $0.id == id }
-        }
+        npcs.removeAll { $0.id == id }
         escortShipID = nil
         escortMissionID = nil
-        activeMissions.remove(at: index)
+        removeActiveMission(at: index)
         postNews("Escort complete — hauler safe at destination.")
     }
 
     private func failEscortMission(reason: String) {
         if let mid = escortMissionID,
            let idx = activeMissions.firstIndex(where: { $0.id == mid }) {
-            activeMissions.remove(at: idx)
+            removeActiveMission(at: idx)
         }
         escortShipID = nil
         escortMissionID = nil
@@ -7169,11 +8599,13 @@ final class GameEngine {
             flash("Lane Echo \(step) already logged. Seek the next fracture.")
             return
         }
-        if step > stage + 1 {
-            // Allow out-of-order but don't skip reward path
-            flash("Lane Echo \(step) — out of sequence. Still logging…")
+        guard let advanced = ContractRules.laneMysteryAdvance(stage: stage, step: step) else {
+            if let need = ContractRules.nextLaneEcho(after: stage) {
+                flash("Out of sequence. Probe \(need.site) in \(need.system) first.")
+            }
+            return
         }
-        player.laneMystery = max(stage, step)
+        player.laneMystery = advanced
         let nextHint: String
         switch player.laneMystery {
         case 1:

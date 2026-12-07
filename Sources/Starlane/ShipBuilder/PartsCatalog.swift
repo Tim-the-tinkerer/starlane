@@ -263,16 +263,16 @@ enum PartsCatalog {
                  desc: "Extra power plant. Higher energy cap & regen.",
                  mass: 5, energy: 80, rarity: .uncommon, tags: ["power"]),
         ShipPart(id: "util_afterburner", name: "Afterburner", slot: .utility,
-                 desc: "Boost thrust when holding Shift. Costs energy.",
+                 desc: "Always-on thrust and a small top-speed bonus.",
                  mass: 3, thrust: 8, rarity: .uncommon, tags: ["boost"]),
         ShipPart(id: "util_armor", name: "Ablative Plating", slot: .utility,
                  desc: "Extra armor panels welded on.",
                  mass: 6, turn: -0.08, armor: 60, tags: ["defense"]),
         ShipPart(id: "util_scanner", name: "Target Scanner", slot: .utility,
-                 desc: "Highlights threats and extends weapon range.",
+                 desc: "A little extra energy. Shots use the gun's own range.",
                  mass: 2, energy: 15, range: 120, rarity: .uncommon, tags: ["sensor"]),
         ShipPart(id: "util_drone", name: "Repair Nanites", slot: .utility,
-                 desc: "Slow hull regeneration in combat.",
+                 desc: "Raises shield regeneration. A little armor and a slight energy drain.",
                  mass: 3, armor: 10, energyDrain: 1, rarity: .rare, tags: ["repair"]),
 
         // Paint
@@ -360,6 +360,76 @@ enum PartsCatalog {
     /// All equippable primary guns (excluding unarmed).
     static var primaryWeapons: [ShipPart] {
         parts(for: .weapon).filter { $0.weaponType != .none }
+    }
+
+    /// One bay is free on utility, primary, and secondary. The hangar sells the rest.
+    static let maxHardpoints = 4
+    static let maxUtilityBays = maxHardpoints
+    static let maxPrimaryHardpoints = maxHardpoints
+    static let maxSecondaryHardpoints = maxHardpoints
+
+    /// Credits for the next bay when the ship already has `owned` bays. Nil when the rack is full.
+    static func hardpointCost(owned: Int) -> Int? {
+        switch owned {
+        case 1: return 1_500
+        case 2: return 3_500
+        case 3: return 7_000
+        default: return nil
+        }
+    }
+
+    static func utilityBayCost(owned: Int) -> Int? { hardpointCost(owned: owned) }
+
+    /// One id per installed bay. The first entry is the original slot.
+    static func hardpointModules(primary: String, extra: [String], count: Int, emptyID: String, cap: Int = maxHardpoints) -> [String] {
+        let n = min(cap, max(1, count))
+        var mods = [primary.isEmpty ? emptyID : primary]
+        for id in extra where mods.count < n {
+            mods.append(id)
+        }
+        while mods.count < n {
+            mods.append(emptyID)
+        }
+        return mods
+    }
+
+    /// Fit `partID` into `bay`. The same part cannot sit in two bays. An empty id does not push others out.
+    static func fitHardpoint(modules: [String], bay: Int, partID: String, emptyID: String) -> [String] {
+        guard modules.indices.contains(bay) else { return modules }
+        var mods = modules
+        if partID != emptyID {
+            for i in mods.indices where i != bay && mods[i] == partID {
+                mods[i] = emptyID
+            }
+        }
+        mods[bay] = partID
+        return mods
+    }
+
+    /// Extra bays remembered on a career. Empties, copies, and unowned parts are dropped.
+    static func hardpointExtras(saved: [String]?, count: Int, owned: Set<String>, emptyID: String, cap: Int = maxHardpoints) -> [String] {
+        let room = min(cap, max(1, count)) - 1
+        guard room > 0, let saved else { return [] }
+        var out: [String] = []
+        var seen = Set<String>()
+        for id in saved {
+            guard out.count < room else { break }
+            guard id != emptyID, owned.contains(id), seen.insert(id).inserted else { continue }
+            out.append(id)
+        }
+        return out
+    }
+
+    static func utilityModules(primary: String, extra: [String], bayCount: Int) -> [String] {
+        hardpointModules(primary: primary, extra: extra, count: bayCount, emptyID: "util_none", cap: maxUtilityBays)
+    }
+
+    static func fitUtility(modules: [String], bay: Int, partID: String) -> [String] {
+        fitHardpoint(modules: modules, bay: bay, partID: partID, emptyID: "util_none")
+    }
+
+    static func utilityExtras(saved: [String]?, bayCount: Int, owned: Set<String>) -> [String] {
+        hardpointExtras(saved: saved, count: bayCount, owned: owned, emptyID: "util_none", cap: maxUtilityBays)
     }
 }
 

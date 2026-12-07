@@ -1528,15 +1528,19 @@ enum GalaxyBuilder {
         return ship
     }
 
-    static func makePirateCapital(at pos: SIMD2<Float>) -> NPCShip {
-        NPCShip(
+    static func makePirateCapital(at pos: SIMD2<Float>, name: String? = nil) -> NPCShip {
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolved = (trimmed?.isEmpty == false)
+            ? trimmed!
+            : ["Dread Hulk", "Black Sovereign", "Raid Carrier", "Void Tyrant"].randomElement()!
+        return NPCShip(
             id: UUID(), position: pos, velocity: .zero,
             angle: Float.random(in: 0...(2 * .pi)),
             hull: 420, maxHull: 420, shield: 180, maxShield: 180,
             faction: .pirate, hullType: .pirateGunship,
             targetID: nil, fireCooldown: 0, aiTimer: 0,
             dropCredits: Int.random(in: 800...1400), dropScrap: Int.random(in: 8...14),
-            name: ["Dread Hulk", "Black Sovereign", "Raid Carrier", "Void Tyrant"].randomElement()!,
+            name: resolved,
             speed: 95, damage: 22, radius: 36,
             missileAmmo: Int.random(in: 6...10),
             isCapital: true
@@ -1567,7 +1571,7 @@ enum GalaxyBuilder {
             let destStation = stationCatalog[destSys]?.randomElement() ?? "Freeport 7"
             list.append(Mission(
                 id: UUID(), title: "Cargo Run: \(goods.rawValue)",
-                description: "Deliver \(amount) \(goods.rawValue) to \(destStation) in \(destSys).",
+                description: "Buy \(amount) \(goods.rawValue) on Trade and haul them to \(destStation) in \(destSys). Nothing is loaded for you. Enter on this job there.",
                 kind: .delivery(commodity: goods, amount: amount, destStation: destStation, destSystem: destSys),
                 reward: 350 + amount * goods.basePrice * 2 + 150,
                 progress: 0, target: amount, completed: false,
@@ -1601,7 +1605,7 @@ enum GalaxyBuilder {
             let destStation = stationCatalog[lawDest]?.randomElement() ?? "Freeport 7"
             list.append(Mission(
                 id: UUID(), title: "No Questions: \(contraband.rawValue)",
-                description: "Smuggle \(amt) \(contraband.rawValue) (hidden hold) to \(destStation), \(lawDest). Law scan = militia heat.",
+                description: "Smuggle \(amt) \(contraband.rawValue) (hidden hold) to \(destStation), \(lawDest). A patrol may scan the hold.",
                 kind: .delivery(commodity: contraband, amount: amt, destStation: destStation, destSystem: lawDest),
                 reward: 1_100 + amt * contraband.basePrice * 4,
                 progress: 0, target: amt, completed: false,
@@ -1625,7 +1629,7 @@ enum GalaxyBuilder {
             let kills = Int.random(in: 3...5)
             list.append(Mission(
                 id: UUID(), title: "Militia Retainer: \(station.name)",
-                description: "Stand ready — destroy \(kills) hostiles near \(station.name) (or during any assault).",
+                description: "Stand ready — destroy \(kills) hostiles near \(station.name), or the capital bound to this defense.",
                 kind: .stationDefense(stationName: station.name, system: system, killsNeeded: kills),
                 reward: 800 + kills * 160, progress: 0, target: kills,
                 completed: false, offeredAtStation: station.name, offeredAtSystem: system

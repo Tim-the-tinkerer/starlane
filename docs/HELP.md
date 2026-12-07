@@ -1,6 +1,6 @@
 # Starlane Help
 
-**Version 1.0.31**
+**Version 1.0.49**
 
 A Freelancer-style space adventure — trade, fight, dock, and freelane across the frontier.
 
@@ -10,18 +10,19 @@ A Freelancer-style space adventure — trade, fight, dock, and freelane across t
 |--------|------|
 | Turn | A/D or ←/→ |
 | Thrust / Brake | W/S or ↑/↓ |
-| Fire primary | Space — hangar-fitted gun (energy) |
-| Switch gun | **Q** cycle owned hangar guns · **1–4** quick-select owned |
-| B-mode fire | **B** — classic missiles **or** hangar secondary |
+| Fire primary | Space — every fitted hangar primary (each pays its own energy) |
+| Switch gun | **Q** cycles hardpoint 1 among owned guns · **1–4** quick-select that hardpoint |
+| B-mode fire | **B** — classic missiles **or** every fitted hangar secondary |
 | Toggle B-mode | **5** — switch Classic missiles ↔ Hangar secondary |
 | Target | T or Tab |
 | Scan / identify | Hold **I** (in range) — cargo, faction, wanted |
 | Drop mine | **J** (Outfit mine stock) |
 | Countermeasures | **K** (break missile locks) |
 | Freelane boost | **L** (Ancient Lane Core) |
-| Nav waypoint | V or N |
+| Focus a job | **[ ]** in flight · **T** on the mission board. NAV follows that job’s next gate, then the drop-off |
+| Nav waypoint | V or N (leaves the job until **[ ]**) |
 | Clear nav | C |
-| Autopilot | Hold **H** (toward NAV; drops on hostiles / freelane / steer) |
+| Autopilot | **H** toggles flight toward NAV and brakes into dock or jump range. **H** again stops. Drops on hostiles, manual helm, or a freelane |
 | System map | Z or X (click destination; Enter to travel) |
 | Galaxy map | G |
 | Photo / free camera | Y or O (WASD · −/+ speed · Esc exit) |
@@ -45,7 +46,7 @@ When docked, use **1–6** or **←/→** to switch tabs (Warehouse only at Free
 1. **Status** — ship, cargo, hidden hold, insurance/loan; repair / invest (Enter when hull full)
 2. **Trade** — buy (Enter) / sell (F); −/+ quantity
 3. **Warehouse** — Freeport 7 only — deposit (Enter) / withdraw (F)
-4. **Missions** — accept and turn in contracts
+4. **Missions** — accept and turn in. Accepting a job focuses it. **T** focuses the selected job. In flight, **[ ]** cycles the focused job and NAV follows its next gate, then the drop-off. **X** clears an escort whose hauler was missing from an old save. **Enter** relaunches that hauler. A new escort does not hide or finish the older one.
 5. **Outfit** — Mk amplifiers, wingman, **Hull Role / Career**, missiles, mines, chaff, insurance, loan, protection, **Ship Hangar** (livery is hangar-only)
 6. **Undock**
 
@@ -54,7 +55,7 @@ When docked, use **1–6** or **←/→** to switch tabs (Warehouse only at Free
 | System | What it does |
 |--------|----------------|
 | **Ship Hangar** (docked Outfit) | Buy & fit **guns**, frame parts, livery — **this is your combat primary** |
-| **Hull Role / Career** (Outfit) | Hybrid / Freighter / Interceptor — big cargo & combat role; **Mk kept**, hangar resets to preset → **re-fit after swap** |
+| **Hull Role / Career** (Outfit) | Hybrid / Freighter / Interceptor — big cargo & combat role; **Mk kept**; each role remembers its hangar fit. A smaller hold shows cargo overflow and needs a second Enter. A changed discard list asks again |
 | **Gun Amplifiers Mk** (Outfit) | Scales hangar primary damage (not a separate gun type) |
 | **Drive / Shield / Power Amplifiers Mk** | Stack on hangar Engines / Shields / Utility energy |
 | **Cargo Hold Mk** | Hold size only (no hangar cargo slot) |
@@ -72,8 +73,12 @@ Open **Outfit → Ship Hangar**. Parts cost credits; **owned** parts refit free.
 | ← / → | Hardpoint (Hull · Wings · Engines · Primary · Secondary · Shields · Utility · Livery) |
 | ↑ / ↓ | Browse |
 | Enter | Buy / fit |
+| **F** on Primary, Secondary, or Utility | Buy the next bay (1 free, up to 4) |
+| **B** on Primary, Secondary, or Utility | Choose which bay Enter fits |
 | R | Randomize (pays for unowned) |
 | Esc | Finish → station |
+
+Every fitted bay works at the same time. The first bay is free. The next costs 1,500 cr, then 3,500, then 7,000. The same part cannot sit in two bays. Afterburner is always-on thrust and top speed. Repair Nanites raise shield regeneration. Target Scanner adds energy, and shots still use the gun’s own range. Space fires every primary that can pay its shot. In hangar B-mode, B fires every secondary the same way. Q and 1–4 still change the gun on hardpoint 1. Classic missiles stay their own B mode.
 
 ### Primary guns (Space / Q / 1–4)
 
@@ -90,7 +95,7 @@ Open **Outfit → Ship Hangar**. Parts cost credits; **owned** parts refit free.
 | Mode | Behavior |
 |------|----------|
 | **Classic missiles** | Rack ammo + lock (**T**). Buy reloads in Outfit. |
-| **Hangar secondary** | Fitted secondary (seekers / scatter / torpedo / mines). Buy/fit in hangar. |
+| **Hangar secondary** | Every fitted secondary (seekers / scatter / torpedo / mines). Buy bays and fit them in the hangar. |
 
 HUD shows `B:MSL n/10` or `B:Seeker Pods` (etc.). If hangar mode has nothing fitted, press **5** to return to classic missiles.
 
@@ -105,13 +110,16 @@ HUD shows `B:MSL n/10` or `B:Seeker Pods` (etc.). If hangar mode has nothing fit
 
 ## Contracts & scan
 
+- **Job steps** — select a contract on the Missions tab. Available jobs and active contracts each have their own list. The HOW box under both says what the selected job is and how to finish it. The focused job repeats those steps on the HUD.
+- **Cargo run** — buy the goods yourself on Trade. Accepting does not load them. Dock at the named station with them in the hold and press Enter. The counter is cargo aboard, not kills.
 - **⏱ Live cargo** — food/medical timed runs; late = spoil + fail
-- **🔒 Smuggle** — contraband in the **hidden hold**; law scan seizes goods + militia heat
+- **🔒 Smuggle** — weapons, luxury goods, or electronics in the **hidden hold**. A nearby patrol may scan. Break range and the scan stops. A finished scan seizes those goods and voids that job. A legal cargo run in the main hold is not a customs target.
 - **Bounties** — hold **I** first; unscanned kills do not pay
 - **Freelane raids** — dirty docks / dens; hit freighters on lanes; law responds
 - **Survey probes** — plant beacon at planet/wreck/anomaly (R), dock to report
 - **Insurance** — Outfitter; death respawns at last dock (fee, cargo lost). Not on Ironman
 - **Loan** — finance a freighter; 400 cr per dock or face repo
+- **Station defense** — the assault stays at the named station until you destroy its capital, or enough hostiles from that assault (or inside the station guns). Kills from one station's wave do not advance a retainer at another station. The counter fills when the capital goes down. Dock that station and the job pays. A stolen kill or an empty sky does not pay
 
 ## Space weather
 
@@ -121,18 +129,19 @@ Colored regions in open space (also on the system map). HUD strip shows active e
 |------|--------|
 | **Nebula** | Sensors degraded |
 | **Radiation** | Continuous shield/hull damage — transit quickly |
-| **Ion storm** | Energy drain · slower weapons |
+| **Ion storm** | Energy leaks and weapons fire slower. You can still shoot. Do not park in the core |
 | **Dust cloud** | Thrust & top speed reduced |
 | **Cryo field** | Turn rate reduced |
 | **Grav sheer** | Pulls your vector off course |
 | **EM blackout** | Scanners offline |
 
-Freelanes still work inside weather, but radiation and ion storms still hurt. Prefer lanes or detours around red belts.
+Freelanes still work inside weather. A radiation field drains shields, then hull: you can cross one, and you should not sit in the core. An ion storm leaks energy and slows the guns. A crossing still leaves a charge to fire. The core runs the capacitor down if you stay. Prefer lanes or a detour around red belts.
 
 ## Exploration & mystery
 
 - **Anomalies** — jump pockets, silent fields, lane echoes (Nyx / Umbra / Drift / Cinder…)
-- **Lane mystery** — chart echoes Nyx → Umbra → Drift → **Ancient Lane Core** (bypass offline freelane rings; **L** boost)
+- **Lane mystery** — probe echoes in order: Nyx → Umbra → Drift → **Ancient Lane Core** (bypass offline freelane rings; **L** boost). A later echo does not skip the earlier ones.
+- **Combat salvage** — hostiles you destroy drop credits, scrap, and often other cargo. A rare canister carries a hangar weapon or shield. Fit it while docked. A part you already own pays credits. Station guns do not include that gear.
 - **Wrecks & blueprints** — salvage scrap and ship mods
 - **Voidreach** — outer sector via hidden wormhole in Nyx (see [VOIDREACH.md](VOIDREACH.md))
 

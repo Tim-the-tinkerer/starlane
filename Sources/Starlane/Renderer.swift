@@ -220,10 +220,18 @@ enum Renderer {
             let playerScreen = worldToScreen(engine.player.position, camera: cam, bounds: bounds)
             let worldDist = distance(drop.position, engine.player.position)
             let magnetRange = (200 + Float(engine.player.cargoLevel - 1) * 35) * engine.player.tractorRangeBonus
+            let tint: NSColor
+            if drop.partID != nil {
+                tint = NSColor(srgbRed: 0.72, green: 0.45, blue: 1, alpha: 1)
+            } else if drop.commodity != nil {
+                tint = NSColor(srgbRed: 0.35, green: 0.86, blue: 0.95, alpha: 1)
+            } else {
+                tint = Theme.gold
+            }
             drawLoot(
                 ctx: ctx, at: p, playerScreen: playerScreen,
                 magnetizing: worldDist < magnetRange,
-                phase: drop.phase, time: engine.time
+                phase: drop.phase, time: engine.time, tint: tint
             )
         }
 
@@ -1199,7 +1207,7 @@ enum Renderer {
 
     private static func drawLoot(
         ctx: CGContext, at p: CGPoint, playerScreen: CGPoint,
-        magnetizing: Bool, phase: Float, time: Float
+        magnetizing: Bool, phase: Float, time: Float, tint: NSColor
     ) {
         let bob = sin(Double(phase)) * 3 + sin(Double(time * 4)) * 1.5
         let cy = p.y + CGFloat(bob)
@@ -1207,7 +1215,7 @@ enum Renderer {
         // Tractor beam when in magnet range
         if magnetizing {
             let pulse = 0.35 + 0.35 * sin(time * 8 + phase)
-            ctx.setStrokeColor(Theme.gold.withAlphaComponent(CGFloat(pulse)).cgColor)
+            ctx.setStrokeColor(tint.withAlphaComponent(CGFloat(pulse)).cgColor)
             ctx.setLineWidth(1.5)
             ctx.setLineDash(phase: CGFloat(time * 60), lengths: [6, 5])
             ctx.move(to: CGPoint(x: p.x, y: cy))
@@ -1222,12 +1230,12 @@ enum Renderer {
             ctx.strokePath()
         }
 
-        // Canister body
-        ctx.setFillColor(Theme.gold.cgColor)
+        // Canister body — gold salvage, cyan cargo, violet when a hangar part is aboard
+        ctx.setFillColor(tint.cgColor)
         ctx.fillEllipse(in: CGRect(x: p.x - 6, y: cy - 6, width: 12, height: 12))
         ctx.setFillColor(NSColor.white.withAlphaComponent(0.35).cgColor)
         ctx.fillEllipse(in: CGRect(x: p.x - 3, y: cy - 2, width: 5, height: 5))
-        ctx.setStrokeColor(Theme.gold.withAlphaComponent(magnetizing ? 0.9 : 0.5).cgColor)
+        ctx.setStrokeColor(tint.withAlphaComponent(magnetizing ? 0.9 : 0.5).cgColor)
         ctx.setLineWidth(magnetizing ? 2 : 1)
         let ring = magnetizing ? 12.0 : 9.0
         ctx.strokeEllipse(in: CGRect(x: p.x - ring, y: cy - ring, width: ring * 2, height: ring * 2))
@@ -1340,7 +1348,8 @@ enum Renderer {
                        frac: CGFloat(p.cargoUsed / max(1, p.stats.cargoCapacity)), color: Theme.accent,
                        text: String(format: "%.0f/%.0f", p.cargoUsed, p.stats.cargoCapacity))
         y -= 14
-        let hangarGun = p.hangarPrimaryWeapon
+        let fittedGuns = p.shipDesign.fittedPrimaryParts()
+        let hangarGun = fittedGuns.first
         let wCol: NSColor = {
             if let hex = hangarGun?.colorHex, let c = NSColor(hex: hex) { return c }
             switch hangarGun?.weaponType {
@@ -1357,14 +1366,18 @@ enum Renderer {
             }
             return "—"
         }()
-        let gunLabel = hangarGun?.name ?? "Unarmed"
+        let gunLabel: String = {
+            guard let name = hangarGun?.name else { return "Unarmed" }
+            return fittedGuns.count > 1 ? "\(name) +\(fittedGuns.count - 1)" : name
+        }()
         let secLabel: String = {
             switch p.bKeyMode {
             case .classicMissiles:
                 return "B:MSL \(p.missiles)/\(Player.maxMissiles)"
             case .hangarSecondary:
-                if let sec = p.hangarSecondaryWeapon {
-                    return "B:\(sec.name)"
+                let secs = p.combatSecondaries
+                if let sec = secs.first {
+                    return secs.count > 1 ? "B:\(sec.name) +\(secs.count - 1)" : "B:\(sec.name)"
                 }
                 return "B:HANGAR?"
             }
@@ -1532,15 +1545,43 @@ enum Renderer {
             stackTop = bar.minY
         }
 
+        if let frac = engine.customsScanFraction {
+            let barH: CGFloat = 28
+            let gap: CGFloat = 6
+            let barW = min(bounds.width - 40, 420)
+            let bar = CGRect(x: (bounds.width - barW) / 2, y: stackTop - gap - barH,
+                             width: barW, height: barH)
+            Theme.danger.withAlphaComponent(0.28).setFill()
+            let path = NSBezierPath(roundedRect: bar, xRadius: 8, yRadius: 8)
+            path.fill()
+            let inset = bar.insetBy(dx: 3, dy: 3)
+            let fillW = inset.width * CGFloat(min(1, max(0, frac)))
+            if fillW > 1 {
+                Theme.danger.withAlphaComponent(0.9).setFill()
+                NSBezierPath(
+                    roundedRect: CGRect(x: inset.minX, y: inset.minY, width: fillW, height: inset.height),
+                    xRadius: 5, yRadius: 5
+                ).fill()
+            }
+            Theme.danger.setStroke()
+            path.lineWidth = 2
+            path.stroke()
+            let pct = Int((frac * 100).rounded())
+            drawText("CUSTOMS SCAN  \(pct)%", at: CGPoint(x: bar.midX, y: bar.midY - 7),
+                     font: .systemFont(ofSize: 13, weight: .heavy),
+                     color: Theme.textPrimary, align: .center)
+            stackTop = bar.minY
+        }
+
         // Compass strip (under stacked banners)
         stackTop = drawCompass(ctx: ctx, bounds: bounds, engine: engine, stackTop: stackTop)
 
         // Autopilot badge under compass
-        if engine.autopilotWasActive || engine.autopilotHeld {
+        if engine.autopilotWasActive {
             let gap: CGFloat = 8
-            drawText("AP HOLD H", at: CGPoint(x: bounds.midX, y: stackTop - gap - 12),
+            drawText("AP ON · H", at: CGPoint(x: bounds.midX, y: stackTop - gap - 12),
                      font: .systemFont(ofSize: 10, weight: .bold),
-                     color: engine.autopilotHeld ? Theme.hull : Theme.textMuted, align: .center)
+                     color: Theme.hull, align: .center)
         }
 
         // Radio chatter (above NEWS) — compact centered strip, not full-width
@@ -1576,7 +1617,7 @@ enum Renderer {
         }
 
         // Controls hint
-        drawText("WASD fly  ·  H autopilot  ·  Y photo  ·  Space fire  ·  B missile  ·  V nav  ·  F dock  ·  P pause",
+        drawText("WASD fly  ·  H autopilot  ·  [ ] job  ·  V nav  ·  Space fire  ·  F dock  ·  P pause",
                  at: CGPoint(x: bounds.midX, y: 14),
                  font: .systemFont(ofSize: 10), color: Theme.textMuted, align: .center)
     }
@@ -1630,12 +1671,36 @@ enum Renderer {
             if engine.player.ironmanMode {
                 out.append(("IRONMAN", Theme.danger, .systemFont(ofSize: 10, weight: .bold)))
             }
-            for m in engine.activeMissions.prefix(2) {
+            var shown: [Mission] = []
+            if let focused = engine.activeMissions.first(where: { $0.id == engine.trackedMissionID }) {
+                shown.append(focused)
+            }
+            for mission in engine.activeMissions where mission.id != engine.trackedMissionID {
+                if shown.count >= 2 { break }
+                shown.append(mission)
+            }
+            for mission in shown {
+                let focused = mission.id == engine.trackedMissionID
+                let mark = focused ? "◆" : "▪"
+                var line = "\(mark) \(mission.title)  (\(engine.missionCountLabel(mission)))"
+                if case .stationDefense(let station, _, _) = mission.kind, engine.missionReadyToTurnIn(mission) {
+                    line += " — dock \(station)"
+                }
+                if focused, let nav = engine.resolveNav() {
+                    line += "  → \(nav.label)"
+                }
                 out.append((
-                    "▪ \(m.title)  (\(m.progress)/\(m.target))",
-                    Theme.gold.withAlphaComponent(0.9),
-                    .systemFont(ofSize: 11, weight: .regular)
+                    line,
+                    focused ? Theme.gold : Theme.gold.withAlphaComponent(0.9),
+                    .systemFont(ofSize: 11, weight: focused ? .semibold : .regular)
                 ))
+                if focused {
+                    out.append((
+                        engine.jobGuide(for: mission).steps,
+                        Theme.textSecondary,
+                        .systemFont(ofSize: 10, weight: .regular)
+                    ))
+                }
             }
             return out
         }()
@@ -1720,7 +1785,8 @@ enum Renderer {
         drawText("\(distStr)   \(turnStr)", at: CGPoint(x: panel.minX + 12, y: panel.maxY - 40),
                  font: .monospacedDigitSystemFont(ofSize: 12, weight: .semibold), color: Theme.gold)
         drawText(nav.detail, at: CGPoint(x: panel.minX + 12, y: panel.minY + 12),
-                 font: .systemFont(ofSize: 10), color: Theme.textSecondary)
+                 font: .systemFont(ofSize: 10, weight: engine.navJobTitle == nil ? .regular : .semibold),
+                 color: engine.navJobTitle == nil ? Theme.textSecondary : Theme.gold)
 
         // Mini heading dial
         let dialC = CGPoint(x: panel.maxX - 28, y: panel.midY)
@@ -2018,7 +2084,7 @@ enum Renderer {
 
         drawText("SYSTEM MAP — \(sys.displayName)", at: CGPoint(x: bounds.midX, y: bounds.height - 22),
                  font: .systemFont(ofSize: 18, weight: .bold), color: Theme.accent, align: .center)
-        drawText("↑↓ select  ·  Enter set destination & fly  ·  V set nav  ·  click marker  ·  Z/Esc close  ·  G galaxy",
+        drawText("↑↓ select  ·  Enter focuses a job or sets NAV  ·  [ ] in flight  ·  Z/Esc close  ·  G galaxy",
                  at: CGPoint(x: bounds.midX, y: 14),
                  font: .systemFont(ofSize: 11), color: Theme.textMuted, align: .center)
 
@@ -2259,6 +2325,7 @@ enum Renderer {
                 case .planet: return Theme.textSecondary
                 case .wreck: return Theme.warning
                 case .anomaly: return Theme.accent
+                case .job: return Theme.gold
                 }
             }()
             let icon: String = {
@@ -2269,6 +2336,7 @@ enum Renderer {
                 case .planet: return "○"
                 case .wreck: return "×"
                 case .anomaly: return "✦"
+                case .job: return "◆"
                 }
             }()
             let travelable = e.waypoint != nil
@@ -2289,7 +2357,11 @@ enum Renderer {
                      font: .systemFont(ofSize: 13, weight: .bold), color: Theme.textPrimary)
             drawText(e.subtitle, at: CGPoint(x: foot.minX + 10, y: foot.maxY - 38),
                      font: .systemFont(ofSize: 11), color: Theme.textSecondary)
-            if e.waypoint != nil {
+            if e.missionID != nil {
+                let line = e.waypoint != nil ? "Enter — focus this job and set NAV" : "Enter — focus this job"
+                drawText(line, at: CGPoint(x: foot.minX + 10, y: foot.minY + 12),
+                         font: .systemFont(ofSize: 11, weight: .semibold), color: Theme.gold)
+            } else if e.waypoint != nil {
                 drawText("Enter — set destination & close", at: CGPoint(x: foot.minX + 10, y: foot.minY + 12),
                          font: .systemFont(ofSize: 11, weight: .semibold), color: Theme.gold)
             } else {
@@ -2537,7 +2609,10 @@ enum Renderer {
             }
             return "Protection: none (Umbra / dens / black markets)"
         }()
-        let gunName = p.hangarPrimaryWeapon?.name ?? "Unarmed"
+        let fittedGuns = p.shipDesign.fittedPrimaryParts()
+        let gunName = fittedGuns.isEmpty
+            ? "Unarmed"
+            : (fittedGuns.count == 1 ? fittedGuns[0].name : "\(fittedGuns[0].name) +\(fittedGuns.count - 1)")
         let lines = [
             "Hull role / career: \(p.shipClass.displayName)",
             "Hull: \(Int(p.hull))/\(Int(p.stats.maxHull))   Shields: \(Int(p.shield))/\(Int(p.stats.maxShield))",
@@ -2671,55 +2746,128 @@ enum Renderer {
     }
 
     private static func drawMissionsTab(content: CGRect, engine: GameEngine) {
-        var y = content.maxY - 10
-        drawText("Mission Board", at: CGPoint(x: content.minX, y: y),
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        drawText("Mission Board", at: CGPoint(x: content.minX, y: content.maxY - 10),
                  font: .systemFont(ofSize: 14, weight: .semibold), color: Theme.textPrimary)
-        y -= 28
 
-        var idx = 0
-        drawText("AVAILABLE", at: CGPoint(x: content.minX, y: y),
-                 font: .systemFont(ofSize: 10, weight: .bold), color: Theme.accentDim)
-        y -= 20
-        if engine.stationMissions.isEmpty {
-            drawText("No new contracts.", at: CGPoint(x: content.minX, y: y),
-                     font: .systemFont(ofSize: 12), color: Theme.textMuted)
-            y -= 22
-        }
-        for m in engine.stationMissions {
-            let selected = idx == engine.missionSelectIndex
-            drawMissionRow(m, at: y, content: content, selected: selected, tag: "Accept")
-            y -= 48
-            idx += 1
-        }
+        let boxH: CGFloat = 78
+        let box = CGRect(x: content.minX, y: content.minY, width: content.width, height: boxH)
+        let listTop = content.maxY - 36
+        let listBot = box.maxY + 8
+        let listH = max(0, listTop - listBot)
+        let split = ContractRules.missionBoardSplit(
+            listHeight: Float(listH),
+            offerCount: engine.stationMissions.count,
+            activeCount: engine.activeMissions.count
+        )
+        let offerH = CGFloat(split.offerHeight)
+        let activeH = CGFloat(split.activeHeight)
+        let offerRect = CGRect(x: content.minX, y: listTop - offerH, width: content.width, height: offerH)
+        let activeRect = CGRect(x: content.minX, y: offerRect.minY - activeH, width: content.width, height: activeH)
 
-        y -= 8
-        drawText("ACTIVE", at: CGPoint(x: content.minX, y: y),
-                 font: .systemFont(ofSize: 10, weight: .bold), color: Theme.accentDim)
-        y -= 20
-        if engine.activeMissions.isEmpty {
-            drawText("No active missions.", at: CGPoint(x: content.minX, y: y),
-                     font: .systemFont(ofSize: 12), color: Theme.textMuted)
-        }
-        for m in engine.activeMissions {
-            let selected = idx == engine.missionSelectIndex
-            let ready = m.progress >= m.target || {
-                if case .delivery = m.kind { return false }
-                if case .explore = m.kind { return m.progress >= 1 }
-                if case .escort = m.kind { return m.progress >= 1 }
-                return false
-            }()
-            // delivery readiness checked on turn-in
-            drawMissionRow(m, at: y, content: content, selected: selected,
-                           tag: ready ? "Turn in" : "\(m.progress)/\(m.target)")
-            y -= 48
-            idx += 1
-        }
+        drawMissionSection(
+            ctx: ctx, title: "AVAILABLE", empty: "No new contracts.",
+            missions: engine.stationMissions, rect: offerRect, indexBase: 0, engine: engine,
+            tag: { _ in "Accept" }, nav: { _ in nil }
+        )
+        drawMissionSection(
+            ctx: ctx, title: "ACTIVE", empty: "No active missions.",
+            missions: engine.activeMissions, rect: activeRect,
+            indexBase: engine.stationMissions.count, engine: engine,
+            tag: { engine.missionBoardTag($0) },
+            nav: { mission in
+                engine.trackedMissionID == mission.id ? engine.resolveNav()?.label : nil
+            }
+        )
 
-        drawText("Enter to accept or turn in selected mission", at: CGPoint(x: content.minX, y: content.minY + 8),
-                 font: .systemFont(ofSize: 11), color: Theme.accent)
+        let selectedMission: Mission? = {
+            let i = engine.missionSelectIndex
+            if engine.stationMissions.indices.contains(i) { return engine.stationMissions[i] }
+            let activeIndex = i - engine.stationMissions.count
+            if engine.activeMissions.indices.contains(activeIndex) { return engine.activeMissions[activeIndex] }
+            return nil
+        }()
+        Theme.panelBg.setFill()
+        NSBezierPath(roundedRect: box, xRadius: 8, yRadius: 8).fill()
+        Theme.accent.withAlphaComponent(0.55).setStroke()
+        let outline = NSBezierPath(roundedRect: box, xRadius: 8, yRadius: 8)
+        outline.lineWidth = 1
+        outline.stroke()
+        if let mission = selectedMission {
+            let guide = engine.jobGuide(for: mission)
+            drawText("HOW  ·  \(mission.title)", at: CGPoint(x: box.minX + 10, y: box.maxY - 16),
+                     font: .systemFont(ofSize: 10, weight: .bold), color: Theme.accent)
+            drawText(guide.what, at: CGPoint(x: box.minX + 10, y: box.maxY - 32),
+                     font: .systemFont(ofSize: 11, weight: .medium), color: Theme.textPrimary)
+            drawText(guide.steps, at: CGPoint(x: box.minX + 10, y: box.maxY - 48),
+                     font: .systemFont(ofSize: 11), color: Theme.textSecondary)
+        } else {
+            drawText("Select a job. This box says what it is and how to finish it.",
+                     at: CGPoint(x: box.minX + 10, y: box.maxY - 28),
+                     font: .systemFont(ofSize: 11), color: Theme.textSecondary)
+        }
+        let hint = engine.anyEscortNeedsRelaunch
+            ? "Enter accept / turn in / relaunch · T focus · [ ] in flight · X clear a missing convoy"
+            : "Enter accept or turn in · T focus this job · [ ] in flight"
+        drawText(hint, at: CGPoint(x: box.minX + 10, y: box.minY + 6),
+                 font: .systemFont(ofSize: 10), color: Theme.accent)
     }
 
-    private static func drawMissionRow(_ m: Mission, at y: CGFloat, content: CGRect, selected: Bool, tag: String) {
+    /// One band of the mission board. Rows scroll inside the band. The header stays put.
+    private static func drawMissionSection(
+        ctx: CGContext,
+        title: String,
+        empty: String,
+        missions: [Mission],
+        rect: CGRect,
+        indexBase: Int,
+        engine: GameEngine,
+        tag: (Mission) -> String,
+        nav: (Mission) -> String?
+    ) {
+        drawText(title, at: CGPoint(x: rect.minX, y: rect.maxY - 14),
+                 font: .systemFont(ofSize: 10, weight: .bold), color: Theme.accentDim)
+        let rowsTop = rect.maxY - 22
+        let rowsBot = rect.minY
+        let rowH: CGFloat = 48
+        let visible = max(1, Int(floor((rowsTop - rowsBot) / rowH)))
+        let localSel = engine.missionSelectIndex - indexBase
+        let inSection = missions.indices.contains(localSel)
+        let first = ContractRules.missionBoardFirstRow(
+            selected: inSection ? localSel : 0,
+            count: missions.count,
+            visible: visible
+        )
+        var more = ""
+        if first > 0 { more += "▲ " }
+        if first + visible < missions.count { more += "▼" }
+        if !more.isEmpty {
+            drawText(more, at: CGPoint(x: rect.maxX, y: rect.maxY - 14),
+                     font: .systemFont(ofSize: 10, weight: .bold), color: Theme.accent, align: .right)
+        }
+
+        ctx.saveGState()
+        ctx.clip(to: CGRect(x: rect.minX - 8, y: rowsBot, width: rect.width + 16, height: max(0, rowsTop - rowsBot)))
+        if missions.isEmpty {
+            drawText(empty, at: CGPoint(x: rect.minX, y: rowsTop - 16),
+                     font: .systemFont(ofSize: 12), color: Theme.textMuted)
+        }
+        for (i, mission) in missions.enumerated() {
+            let slot = i - first
+            guard slot >= 0, slot < visible else { continue }
+            let titleY = rowsTop - 16 - CGFloat(slot) * rowH
+            drawMissionRow(
+                mission, at: titleY, content: rect,
+                selected: engine.missionSelectIndex == indexBase + i,
+                tag: tag(mission),
+                tracked: engine.trackedMissionID == mission.id,
+                navLabel: nav(mission)
+            )
+        }
+        ctx.restoreGState()
+    }
+
+    private static func drawMissionRow(_ m: Mission, at y: CGFloat, content: CGRect, selected: Bool, tag: String, tracked: Bool, navLabel: String? = nil) {
         if selected {
             Theme.accent.withAlphaComponent(0.12).setFill()
             NSBezierPath(roundedRect: CGRect(x: content.minX - 4, y: y - 28, width: content.width + 8, height: 44),
@@ -2727,6 +2875,7 @@ enum Renderer {
         }
         let col = selected ? Theme.accent : Theme.textPrimary
         var title = m.title
+        if tracked { title = "◆ " + title }
         if m.isSmuggle == true { title = "🔒 " + title }
         if m.isDirty == true { title = "⚠ " + title }
         if m.timeLimit != nil || m.timeRemaining != nil { title = "⏱ " + title }
@@ -2735,14 +2884,22 @@ enum Renderer {
         drawText("\(m.reward) cr", at: CGPoint(x: content.maxX, y: y),
                  font: .monospacedDigitSystemFont(ofSize: 12, weight: .bold), color: Theme.gold, align: .right)
         var desc = m.description
+        if let navLabel {
+            desc = "NAV → \(navLabel) · " + desc
+        }
         if let rem = m.timeRemaining {
             let sec = max(0, Int(rem.rounded()))
             desc = "⏱ \(sec / 60):\(String(format: "%02d", sec % 60)) left · " + desc
         } else if let lim = m.timeLimit {
             desc = "⏱ \(Int(lim))s limit · " + desc
         }
-        drawText(desc, at: CGPoint(x: content.minX, y: y - 16),
-                 font: .systemFont(ofSize: 11), color: Theme.textSecondary)
+        if let ctx = NSGraphicsContext.current?.cgContext {
+            ctx.saveGState()
+            ctx.clip(to: CGRect(x: content.minX, y: y - 18, width: max(40, content.width - 88), height: 16))
+            drawText(desc, at: CGPoint(x: content.minX, y: y - 16),
+                     font: .systemFont(ofSize: 11), color: Theme.textSecondary)
+            ctx.restoreGState()
+        }
         drawText(tag, at: CGPoint(x: content.maxX, y: y - 16),
                  font: .systemFont(ofSize: 10, weight: .medium), color: Theme.warning, align: .right)
     }
@@ -2758,12 +2915,14 @@ enum Renderer {
             : "Hull Role / Career: \(p.shipClass.displayName)"
         let hullSub: String
         if engine.outfitSelectIndex == 7 {
-            if hullOwned {
+            if let confirm = engine.careerConfirmLine {
+                hullSub = confirm
+            } else if hullOwned {
                 hullSub = previewHull == p.shipClass
-                    ? "\(previewHull.blurb) · active role · hangar parts re-fit after swap"
-                    : "Owned · Enter swap · Mk kept · re-fit hangar parts after swap"
+                    ? "\(previewHull.blurb) · active role · this fit is remembered"
+                    : "Owned · Enter swap · Mk kept · each role keeps its fit"
             } else {
-                hullSub = "\(previewHull.blurb) · \(previewHull.purchaseCost) cr · Enter buy · Mk kept · re-fit hangar after"
+                hullSub = "\(previewHull.blurb) · \(previewHull.purchaseCost) cr · Enter buy · Mk kept · fit is remembered"
             }
         } else {
             hullSub = "\(p.shipClass.blurb) · −/+ Hybrid · Freighter · Interceptor (not hangar Hull)"
@@ -2977,7 +3136,36 @@ enum Renderer {
         }
         first = min(max(0, first), max(0, parts.count - visible))
 
-        drawText(engine.hangarSlot.label.uppercased(),
+        let rack: (bays: Int, bay: Int, cost: Int?, modules: [String], emptyID: String, title: String)? = {
+            switch engine.hangarSlot {
+            case .utility:
+                let bays = engine.player.utilityBayCountClamped
+                return (bays, engine.hangarUtilityBay, PartsCatalog.utilityBayCost(owned: bays),
+                        engine.hangarDraft.utilityModules(bayCount: bays), "util_none", "UTILITY")
+            case .weapon:
+                let bays = engine.player.primaryHardpointCountClamped
+                return (bays, engine.hangarPrimaryBay, PartsCatalog.hardpointCost(owned: bays),
+                        engine.hangarDraft.primaryModules(hardpointCount: bays), "wpn_none", "PRIMARY")
+            case .secondary:
+                let bays = engine.player.secondaryHardpointCountClamped
+                return (bays, engine.hangarSecondaryBay, PartsCatalog.hardpointCost(owned: bays),
+                        engine.hangarDraft.secondaryModules(hardpointCount: bays), "sec_none", "SECONDARY")
+            default:
+                return nil
+            }
+        }()
+        let rackBay = min(max(0, rack?.bay ?? 0), max(0, (rack?.bays ?? 1) - 1))
+        let rackHeader: String = {
+            guard let rack else { return engine.hangarSlot.label.uppercased() }
+            var line = "\(rack.title) · Bay \(rackBay + 1)/\(rack.bays)"
+            if let cost = rack.cost {
+                line += " · F buys bay \(rack.bays + 1) · \(cost) cr"
+            } else {
+                line += " · all bays installed"
+            }
+            return line
+        }()
+        drawText(rackHeader,
                  at: CGPoint(x: listX, y: listTop + 4),
                  font: .systemFont(ofSize: 11, weight: .bold), color: Theme.gold)
 
@@ -2991,14 +3179,32 @@ enum Renderer {
                 NSBezierPath(roundedRect: CGRect(x: listX - 4, y: y - 10, width: panelW * 0.42, height: 32),
                              xRadius: 6, yRadius: 6).fill()
             }
-            let equipped = engine.hangarDraft.loadout[part.slot] == part.id
+            let rackModules = rack?.modules ?? []
+            let equipped: Bool
+            var otherBay: Int? = nil
+            if let rack, rackModules.indices.contains(rackBay) {
+                if part.id == rack.emptyID {
+                    equipped = rackModules[rackBay] == rack.emptyID
+                } else if let idx = rackModules.firstIndex(of: part.id) {
+                    equipped = idx == rackBay
+                    if idx != rackBay { otherBay = idx + 1 }
+                } else {
+                    equipped = false
+                }
+            } else {
+                equipped = engine.hangarDraft.loadout[part.slot] == part.id
+            }
             let owned = engine.player.ownedShipParts?.contains(part.id) == true
             let cost = engine.hangarInstallCost(for: part)
             let isPremiumGun = ShipDesign.purchasablePrimaryWeaponIDs.contains(part.id)
             let titleCol = selected ? Theme.accent : (equipped ? Theme.gold : Theme.textPrimary)
-            let mark = equipped ? "● " : (owned ? "○ " : (isPremiumGun ? "🔒 " : "  "))
+            let mark = equipped ? "● " : (owned || otherBay != nil ? "○ " : (isPremiumGun ? "🔒 " : "  "))
             let price: String
-            if equipped {
+            if rack != nil, equipped {
+                price = "fitted in bay \(rackBay + 1)"
+            } else if let otherBay {
+                price = "fitted in bay \(otherBay) · Enter moves"
+            } else if equipped {
                 price = "fitted"
             } else if owned || cost == 0 {
                 price = owned ? "owned · Enter fit" : "free"
@@ -3061,11 +3267,13 @@ enum Renderer {
         drawText("HANGAR FRAME", at: CGPoint(x: sx, y: sy),
                  font: .systemFont(ofSize: 11, weight: .bold), color: Theme.gold)
         sy -= 18
+        let primaryCount = engine.hangarDraft.fittedPrimaryParts().count
+        let secondaryCount = engine.hangarDraft.fittedSecondaryParts().count
         let frameLines = [
             "Armor  \(Int(stats.armor))  ·  Shd \(Int(stats.maxShield))",
             "Frame thrust  \(Int(stats.thrust))",
-            stats.primary.map { "Primary  \($0.name)" } ?? "Primary  —",
-            stats.secondary.map { "Secondary  \($0.name)" } ?? "Secondary  —",
+            stats.primary.map { primaryCount > 1 ? "Primary  \($0.name) +\(primaryCount - 1)" : "Primary  \($0.name)" } ?? "Primary  —",
+            stats.secondary.map { secondaryCount > 1 ? "Secondary  \($0.name) +\(secondaryCount - 1)" : "Secondary  \($0.name)" } ?? "Secondary  —",
             String(format: "Hangar DPS  %.0f", stats.dps),
         ]
         for line in frameLines {
@@ -3074,8 +3282,19 @@ enum Renderer {
                      color: Theme.textMuted)
             sy -= 15
         }
+        if let rack {
+            sy -= 6
+            for (i, id) in rack.modules.enumerated() {
+                let name = (id == rack.emptyID ? "Empty" : PartsCatalog.part(id: id)?.name) ?? "Empty"
+                let mark = i == rackBay ? "▸" : " "
+                drawText("\(mark) Bay \(i + 1)  \(name)", at: CGPoint(x: sx, y: sy),
+                         font: .systemFont(ofSize: 10, weight: i == rackBay ? .bold : .regular),
+                         color: i == rackBay ? Theme.gold : Theme.textMuted)
+                sy -= 14
+            }
+        }
 
-        drawText("←/→ slots  ·  ↑/↓ browse  ·  Enter buy/fit  ·  R randomize  ·  Esc finish (docked only)",
+        drawText("←/→ slots  ·  ↑/↓ browse  ·  Enter fit  ·  F buy bay  ·  B next bay  ·  Esc finish",
                  at: CGPoint(x: panel.midX, y: panel.minY + 16),
                  font: .systemFont(ofSize: 11), color: Theme.textMuted, align: .center)
     }
@@ -3138,8 +3357,8 @@ enum Renderer {
 
         let lines = [
             "FLIGHT",
-            "  A/D turn · W/S thrust · Space fire hangar primary gun",
-            "  Q / 1–4  Cycle owned hangar guns (Pulse Laser free)",
+            "  A/D turn · W/S thrust · Space fires every fitted primary",
+            "  Q / 1–4  Cycle hardpoint 1 among owned guns (Pulse Laser free)",
             "  B secondary/missiles · T target · J mines · K chaff",
             "",
             "INTERACT",
@@ -3242,10 +3461,10 @@ enum Renderer {
         row("S (lane)", "Exit freelane", left: true)
 
         section("COMBAT", left: true)
-        row("Space", "Fire hangar primary gun", left: true)
-        row("Q", "Cycle owned hangar guns", left: true)
-        row("1–4", "Quick-select owned guns", left: true)
-        row("B", "Fire B-mode (missiles or hangar)", left: true)
+        row("Space", "Fire every fitted primary", left: true)
+        row("Q", "Cycle hardpoint 1", left: true)
+        row("1–4", "Select hardpoint 1 gun", left: true)
+        row("B", "Missiles or every secondary", left: true)
         row("5", "Toggle B: classic MSL ↔ hangar", left: true)
         row("J", "Drop proximity mine", left: true)
         row("K", "Countermeasures (chaff)", left: true)
@@ -3256,9 +3475,10 @@ enum Renderer {
         section("INTERACT", left: false)
         row("F / E", "Dock · jump · freelane", left: false)
         row("R", "Mine asteroid / wreck", left: false)
+        row("[ ]", "Focus previous / next job", left: false)
         row("V / N", "Cycle nav waypoint", left: false)
         row("C", "Clear nav", left: false)
-        row("H", "Hold autopilot to NAV", left: false)
+        row("H", "Toggle autopilot — brakes at NAV", left: false)
         row("U", "Pin/clear trade route", left: false)
         row("Z / X", "System map", left: false)
         row("G", "Galaxy map (+ U pin)", left: false)

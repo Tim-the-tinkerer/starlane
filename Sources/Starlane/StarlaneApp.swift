@@ -9,6 +9,10 @@ enum StarlaneMain {
             probeSavesAndExit()
             return
         }
+        if CommandLine.arguments.contains("--self-test") {
+            let failures = ContractRules.runSelfTest()
+            exit(failures == 0 ? 0 : 1)
+        }
         let app = NSApplication.shared
         let delegate = StarlaneAppDelegate()
         app.delegate = delegate

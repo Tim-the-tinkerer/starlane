@@ -54,6 +54,12 @@ struct RatingBars: Equatable {
 struct ShipDesign: Codable, Equatable {
     var name: String
     var loadout: [PartSlot: String]
+    /// Utilities fitted after the first bay. Empty on older designs.
+    var extraUtilities: [String] = []
+    /// Primary guns fitted after the first hardpoint. Empty on older designs.
+    var extraPrimaries: [String] = []
+    /// Secondary weapons fitted after the first bay. Empty on older designs.
+    var extraSecondaries: [String] = []
 
     /// Shared hangar design (standalone Spacecraft Builder + Starlane).
     static let storageKey = "spacecraft-builder.design.v1"
@@ -78,8 +84,82 @@ struct ShipDesign: Codable, Equatable {
         loadout[slot] = id
     }
 
+    func utilityModules(bayCount: Int) -> [String] {
+        PartsCatalog.utilityModules(
+            primary: loadout[.utility] ?? "util_none",
+            extra: extraUtilities,
+            bayCount: bayCount
+        )
+    }
+
+    func primaryModules(hardpointCount: Int) -> [String] {
+        PartsCatalog.hardpointModules(
+            primary: loadout[.weapon] ?? "wpn_laser",
+            extra: extraPrimaries,
+            count: hardpointCount,
+            emptyID: "wpn_none",
+            cap: PartsCatalog.maxPrimaryHardpoints
+        )
+    }
+
+    func secondaryModules(hardpointCount: Int) -> [String] {
+        PartsCatalog.hardpointModules(
+            primary: loadout[.secondary] ?? "sec_none",
+            extra: extraSecondaries,
+            count: hardpointCount,
+            emptyID: "sec_none",
+            cap: PartsCatalog.maxSecondaryHardpoints
+        )
+    }
+
+    /// Every utility actually fitted. Empty slots and duplicate ids are skipped.
+    func fittedUtilityParts() -> [ShipPart] {
+        fittedParts(
+            ids: [loadout[.utility] ?? "util_none"] + extraUtilities,
+            emptyID: "util_none",
+            slot: .utility
+        )
+    }
+
+    /// Every primary that is actually mounted. Unarmed bays and duplicate ids are skipped.
+    func fittedPrimaryParts() -> [ShipPart] {
+        fittedParts(
+            ids: [loadout[.weapon] ?? "wpn_none"] + extraPrimaries,
+            emptyID: "wpn_none",
+            slot: .weapon
+        )
+    }
+
+    /// Every secondary that is actually mounted. Empty bays and duplicate ids are skipped.
+    func fittedSecondaryParts() -> [ShipPart] {
+        fittedParts(
+            ids: [loadout[.secondary] ?? "sec_none"] + extraSecondaries,
+            emptyID: "sec_none",
+            slot: .secondary
+        )
+    }
+
+    private func fittedParts(ids: [String], emptyID: String, slot: PartSlot) -> [ShipPart] {
+        var seen = Set<String>()
+        var parts: [ShipPart] = []
+        for id in ids {
+            guard id != emptyID, seen.insert(id).inserted,
+                  let part = PartsCatalog.part(id: id), part.slot == slot,
+                  part.weaponType != .none || slot == .utility else { continue }
+            parts.append(part)
+        }
+        return parts
+    }
+
     func equipped() -> [ShipPart] {
-        PartSlot.allCases.compactMap { part(for: $0) }
+        var parts = PartSlot.allCases.compactMap { slot -> ShipPart? in
+            guard slot != .utility, slot != .weapon, slot != .secondary else { return nil }
+            return part(for: slot)
+        }
+        parts.append(contentsOf: fittedPrimaryParts())
+        parts.append(contentsOf: fittedSecondaryParts())
+        parts.append(contentsOf: fittedUtilityParts())
+        return parts
     }
 
     func computeStats() -> ModularShipStats {
@@ -136,11 +216,13 @@ struct ShipDesign: Codable, Equatable {
         let maxSpeed = min(420, (thrust / max(mass, 1)) * 95 + 80)
         let accel = thrust / max(mass, 1) * 180
 
-        let primary = weaponConfig(part(for: .weapon), rangeBonus: weaponRangeBonus)
-        let secondary = weaponConfig(part(for: .secondary), rangeBonus: weaponRangeBonus)
-        let dps =
-            (primary.map { $0.damage * $0.fireRate * Double($0.count) } ?? 0) +
-            (secondary.map { $0.damage * $0.fireRate * Double($0.count) } ?? 0)
+        let primaries = fittedPrimaryParts().compactMap { weaponConfig($0, rangeBonus: weaponRangeBonus) }
+        let secondaries = fittedSecondaryParts().compactMap { weaponConfig($0, rangeBonus: weaponRangeBonus) }
+        let primary = primaries.first
+        let secondary = secondaries.first
+        let dps = (primaries + secondaries).reduce(0.0) { sum, gun in
+            sum + gun.damage * gun.fireRate * Double(gun.count)
+        }
         let energyRegen = max(2, 12 + energy * 0.04 - energyDrainIdle)
 
         return ModularShipStats(
@@ -290,7 +372,9 @@ struct ShipDesign: Codable, Equatable {
 
 // Codable for PartSlot as dictionary key
 extension ShipDesign {
-    enum CodingKeys: String, CodingKey { case name, loadout }
+    enum CodingKeys: String, CodingKey {
+        case name, loadout, extraUtilities, extraPrimaries, extraSecondaries
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -301,6 +385,9 @@ extension ShipDesign {
             if let slot = PartSlot(rawValue: k) { map[slot] = v }
         }
         loadout = map
+        extraUtilities = try c.decodeIfPresent([String].self, forKey: .extraUtilities) ?? []
+        extraPrimaries = try c.decodeIfPresent([String].self, forKey: .extraPrimaries) ?? []
+        extraSecondaries = try c.decodeIfPresent([String].self, forKey: .extraSecondaries) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -309,5 +396,14 @@ extension ShipDesign {
         var raw: [String: String] = [:]
         for (k, v) in loadout { raw[k.rawValue] = v }
         try c.encode(raw, forKey: .loadout)
+        if !extraUtilities.isEmpty {
+            try c.encode(extraUtilities, forKey: .extraUtilities)
+        }
+        if !extraPrimaries.isEmpty {
+            try c.encode(extraPrimaries, forKey: .extraPrimaries)
+        }
+        if !extraSecondaries.isEmpty {
+            try c.encode(extraSecondaries, forKey: .extraSecondaries)
+        }
     }
 }

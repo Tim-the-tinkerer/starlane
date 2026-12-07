@@ -49,7 +49,7 @@ final class HelpWindowController: NSWindowController {
     required init?(coder: NSCoder) { nil }
 
     private static let helpText = """
-    STARLANE  1.0.31
+    STARLANE  1.0.49
     A Freelancer-style space adventure
 
     STORY
@@ -61,18 +61,22 @@ final class HelpWindowController: NSWindowController {
     CONTROLS
     Turn ............... A/D or ←/→
     Thrust / Brake ..... W/S or ↑/↓
-    Fire primary ....... Space = hangar-fitted gun (buy at dock Hangar)
-    Switch hangar gun .. Q / 1–4 among owned guns (Pulse Laser free)
-    B-mode fire ........ B = classic missiles OR hangar secondary
+    Fire primary ....... Space = every fitted hangar primary (buy bays at dock Hangar)
+    Switch hangar gun .. Q / 1–4 cycle hardpoint 1 among owned guns (Pulse Laser free)
+    B-mode fire ........ B = classic missiles OR every fitted hangar secondary
     Toggle B-mode ...... 5 = Classic MSL ↔ Hangar secondary
     Gun Amplifiers Mk .. Outfit — scale hangar primary damage
     Drive/Shield/Power . Outfit Mk amps — stack on hangar modules
     Ship Hangar ........ Hull, wings, engines, guns, secondary, shields, utility, livery
+    Utility bays ....... Hangar → Utility. One bay is free. F buys another, up to 4. B picks the bay. Fitted modules all work at once.
+    Weapon bays ........ Hangar → Primary or Secondary. One bay is free. F buys another, up to 4. B picks the bay. Fitted guns all fire at once.
     Outfit vs Hangar ... Outfit = amps/ammo/services/career · Hangar = modules & weapons
     Target hostiles .... T or Tab
-    Nav waypoint ....... V or N (cycle stations, gates, missions)
+    Focus a job ........ [ ] in flight · T on the mission board · NAV follows that job
+    Job steps .......... Missions tab: new jobs and active contracts are separate lists. The HOW box under them explains the selected job. Cargo runs: buy the goods on Trade. They are not loaded for you. Enter turns the job in.
+    Nav waypoint ....... V or N (cycle stations, gates, missions; [ ] returns to the job)
     Clear nav .......... C
-    Autopilot .......... Hold H (toward NAV; drops on hostiles / freelane)
+    Autopilot .......... H toggles flight to NAV and brakes into dock or jump range. H again stops. Drops on hostiles, helm, or a freelane
     System map ......... Z or X (expand; click destination; Enter to travel)
     Photo camera ....... Y or O (WASD pan · −/+ speed · Esc exit)
     Dock / Jump ........ F or E (near station or gate)
@@ -82,6 +86,7 @@ final class HelpWindowController: NSWindowController {
                          Ghost = your best lap (gold). Early exit voids the run.
     Freelane hijack .... Pirate fire or close boarding drops you instantly
     Mine / salvage ..... R (or F near rock / wreck)
+    Combat loot ........ Hostiles drop credits, scrap, and often other cargo. A rare wreck leaves a hangar weapon or shield. Fit it docked. A copy pays credits.
     Scan / identify .... Hold I (target in range) — cargo, faction, wanted
     Drop mine .......... J (Outfit mine stock; freelane = chaos)
     Countermeasures .... K (chaff breaks missile locks)
@@ -90,7 +95,7 @@ final class HelpWindowController: NSWindowController {
     Wingman roles ...... Outfit −/+ Gunner / Scout / Tug · painted like you
     Freelane raids ..... Dirty docks / dens — hit freighters; law responds
     Anomalies .......... Nyx/Umbra/Drift/Cinder — F/R to interact
-    Lane mystery ....... Echoes: Nyx → Umbra → Drift → Ancient Lane Core
+    Lane mystery ....... Probe in order: Nyx → Umbra → Drift → Ancient Lane Core
     Survey probes ...... Missions board — R plant beacon, dock to report
     Galaxy map ......... G (or Pause → Galaxy Map)
     Pause .............. P or Escape
@@ -121,7 +126,7 @@ final class HelpWindowController: NSWindowController {
     SPACE WEATHER (zones + HUD strip + light screen grade)
     Nebula ............. Sensors degraded
     Radiation .......... Continuous shield/hull damage
-    Ion storm .......... Energy drain · slower weapons
+    Ion storm .......... Energy leaks, guns slower. A crossing still leaves a shot. Don't park in the core
     Dust cloud ......... Thrust & top speed reduced
     Cryo field ......... Turn rate reduced
     Grav sheer ......... Vector pull off course
@@ -134,8 +139,8 @@ final class HelpWindowController: NSWindowController {
 
     CONTRACTS
     Timed cargo ........ ⏱ Live Food/Medical runs — spoil if late
-    Smuggling .......... 🔒 Hidden hold; law scan seizes goods + militia heat
-    Dirty Umbra/den jobs High pay; scanned while dirty = heat
+    Smuggling .......... Hidden hold. A patrol may scan. Break range to stop it. A finished scan seizes the goods and voids that job.
+    Dirty Umbra/den jobs High pay. Customs seizes hidden contraband only. A legal cargo run is left alone.
     Bounties ........... Must scan (I) pirates before kills count
     Freelane raids ..... Hit freighters on lanes; law spawns
     Survey probes ...... Beacon at planet/wreck/anomaly, dock to report
@@ -196,7 +201,13 @@ final class HelpWindowController: NSWindowController {
     Bulk Freighter ...... Huge hold, tough, slower guns (4500 cr cash or loan)
     Interceptor ......... Hard guns & speed, tiny hold (5200 cr)
     Mk upgrades ......... Kept when you buy or swap careers
-    Hangar loadout ...... Resets to class preset — re-fit owned parts after swap
+    Hangar loadout ...... Each role remembers its fit, including owned guns
+    Smaller hold ........ Lists cargo that would be jettisoned; Enter again confirms
+    Changed cargo ....... Buying or selling, then returning to that role, asks again
+    Track a job ......... T on the board, or [ ] in flight — NAV follows that contract
+    Missing escort ...... Enter relaunches that contract's hauler · X clears it (no penalty)
+    Two escorts ......... A live hauler does not hide or finish an older missing convoy
+    Station defense ..... Assault kills count for the station that wave is attacking. Dock there to be paid. A quiet sky does not pay
     Mines / chaff ....... Rack size scales by career
 
     GRAPHICS (1.0.31)
@@ -210,7 +221,8 @@ final class HelpWindowController: NSWindowController {
 
     TIP
     Systems are large — freelanes are the intended long-range transit.
-    Steer around radiation belts when you can; HUD shows live weather rates.
+    Radiation belts drain shields, then hull. Cross them; don't linger in the core.
+    HUD shows the live weather rate.
     Older saves load safely (missing fields get defaults).
     After rebuilding, launch ~/Applications/Starlane.app (or swift run).
     """

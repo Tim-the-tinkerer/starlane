@@ -8,6 +8,10 @@ struct GameSnapshot: Codable {
     /// Optional label for UI (e.g. "Autosave", "Slot 2")
     var slotLabel: String?
     var ironmanMode: Bool? // optional for back-compat; mirrored on player
+    /// Job the nav computer follows across jumps. Nil on older logs.
+    var trackedMissionID: UUID? = nil
+    /// Hauler for an escort contract. Nil when the log predates convoy saves.
+    var escortConvoy: EscortConvoyState? = nil
 }
 
 /// Three manual slots + one autosave (written on dock).
