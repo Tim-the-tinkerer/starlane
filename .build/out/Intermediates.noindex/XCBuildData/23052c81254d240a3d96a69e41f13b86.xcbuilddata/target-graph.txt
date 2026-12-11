@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'Starlane-product' in project 'Starlane'
+Target 'Starlane-product' in project 'Starlane' (no dependencies)

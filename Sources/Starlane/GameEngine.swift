@@ -1682,8 +1682,7 @@ final class GameEngine {
     }
 
     private func activateStationAction() {
-        guard var station = dockedStation, let sysIdx = systems[currentSystemName] else { return }
-        _ = sysIdx
+        guard dockedStation != nil, systems[currentSystemName] != nil else { return }
 
         switch stationTab {
         case .status:
@@ -1717,13 +1716,6 @@ final class GameEngine {
             purchaseUpgrade()
         case .undock:
             undock()
-        }
-
-        // Re-read station after mutations
-        if let id = dockedStationID,
-           let idx = systems[currentSystemName]?.stations.firstIndex(where: { $0.id == id }) {
-            station = systems[currentSystemName]!.stations[idx]
-            _ = station
         }
     }
 
@@ -2113,11 +2105,6 @@ final class GameEngine {
         )
     }
 
-    func isNavPathRing(laneID: UUID, index: Int) -> Bool {
-        guard let path = freelaneNavPath() else { return false }
-        return path.laneID == laneID && path.ringIndices.contains(index)
-    }
-
     // MARK: - Radio chatter
 
     private func updateRadio(_ dt: Float) {
@@ -2211,14 +2198,9 @@ final class GameEngine {
 
         // Continuous environmental damage — beats shield regen in full fields
         if e.damagePerSec > 0.01 {
-            var dmg = e.damagePerSec * dt
-            if player.shield > 0 {
-                let absorbed = min(player.shield, dmg)
-                player.shield -= absorbed
-                dmg -= absorbed
-            }
-            if dmg > 0 {
-                player.hull -= dmg
+            let hullHit = damageThroughShields(e.damagePerSec * dt)
+            if hullHit > 0 {
+                player.hull -= hullHit
             }
             hurtFlash = max(hurtFlash, 0.22)
         }
@@ -2284,11 +2266,6 @@ final class GameEngine {
         }
         e.gravPull = grav
         return e
-    }
-
-    /// Zones the player is currently inside (for HUD/minimap).
-    func activeEnvironmentZones() -> [EnvironmentZone] {
-        currentSystem.environmentZones.filter { $0.contains(player.position) }
     }
 
     private func updateScan(_ dt: Float) {
@@ -2587,13 +2564,10 @@ final class GameEngine {
     func nearbyTradeRing() -> (lane: TradeLane, index: Int)? {
         var best: (TradeLane, Int, Float)?
         for lane in currentSystem.tradeLanes {
-            for (i, p) in lane.points.enumerated() {
-                let d = distance(player.position, p)
-                if d < lane.ringRadius + 25 {
-                    if best == nil || d < best!.2 {
-                        best = (lane, i, d)
-                    }
-                }
+            guard let i = lane.nearestRingIndex(to: player.position) else { continue }
+            let d = distance(player.position, lane.points[i])
+            if d < lane.ringRadius + 25, best == nil || d < best!.2 {
+                best = (lane, i, d)
             }
         }
         if let b = best { return (b.0, b.1) }
@@ -3478,12 +3452,7 @@ final class GameEngine {
             // Wingman: escort player and engage hostiles
             if ship.isWingman {
                 updateWingmanAI(&ship, dt: dt, playerPos: playerPos)
-                let sp = simd_length(ship.velocity)
-                if sp > ship.speed {
-                    ship.velocity = normalizeSafe(ship.velocity) * ship.speed
-                }
-                ship.velocity *= pow(0.99, dt * 60)
-                ship.position += ship.velocity * dt
+                stepNPCMotion(&ship, dt: dt)
                 npcs[i] = ship
                 continue
             }
@@ -3627,13 +3596,7 @@ final class GameEngine {
                 }
             }
 
-            // Cap speed
-            let sp = simd_length(ship.velocity)
-            if sp > ship.speed {
-                ship.velocity = normalizeSafe(ship.velocity) * ship.speed
-            }
-            ship.velocity *= pow(0.99, dt * 60)
-            ship.position += ship.velocity * dt
+            stepNPCMotion(&ship, dt: dt)
 
             // Soft bounds
             let b = currentSystem.bounds
@@ -3716,7 +3679,7 @@ final class GameEngine {
 
     // MARK: - Cargo freelanes & traffic
 
-    private func updateCargoAI(_ ship: inout NPCShip, dt: Float, index: Int) {
+    private func updateCargoAI(_ ship: inout NPCShip, dt: Float, index _: Int) {
         // Flee pirates — drop freelane if boarded-threat close
         if let pirate = npcs.first(where: {
             $0.isHostile && !$0.isWingman && distance($0.position, ship.position) < 380
@@ -3754,8 +3717,6 @@ final class GameEngine {
         } else {
             wander(&ship, dt: dt)
         }
-        _ = index
-        _ = dt
     }
 
     private func nearestOpenFreelaneRing(from pos: SIMD2<Float>) -> (lane: TradeLane, index: Int, pos: SIMD2<Float>)? {
@@ -4189,12 +4150,7 @@ final class GameEngine {
         var lockNPC: NPCShip?
 
         if ship.isWingman {
-            lockNPC = npcs
-                .filter {
-                    $0.isHostile && !$0.isWingman && $0.id != ship.id
-                        && distance($0.position, ship.position) <= Self.missileLockRange
-                }
-                .min(by: { distance($0.position, ship.position) < distance($1.position, ship.position) })
+            lockNPC = nearestHostileMissileLock(from: ship.position, excluding: ship.id)
         } else if ship.isHostile {
             // Pirates / Vael: lock the player when in range
             if dPlayer <= Self.missileLockRange * 1.05 {
@@ -4202,12 +4158,7 @@ final class GameEngine {
             }
         } else if ship.faction == .police || ship.faction == .militia {
             // Law: lock nearest pirate in range
-            lockNPC = npcs
-                .filter {
-                    $0.isHostile && !$0.isWingman && $0.id != ship.id
-                        && distance($0.position, ship.position) <= Self.missileLockRange
-                }
-                .min(by: { distance($0.position, ship.position) < distance($1.position, ship.position) })
+            lockNPC = nearestHostileMissileLock(from: ship.position, excluding: ship.id)
         }
 
         // Need a valid lock and roughly facing it
@@ -4447,9 +4398,7 @@ final class GameEngine {
                         let f = npcs[j].faction
                         guard f == .police || f == .militia else { continue }
                         if distance(p.position, npcs[j].position) < npcs[j].radius + 8 {
-                            applyDamageToNPC(j, damage: p.damage, creditKill: false, stationKill: true)
-                            spawnHitParticles(at: p.position, enemy: true)
-                            projectiles.remove(at: i)
+                            stationBoltHitNPC(projectileIndex: i, npcIndex: j, damage: p.damage, at: p.position)
                             break
                         }
                     }
@@ -4458,9 +4407,7 @@ final class GameEngine {
                     for j in npcs.indices.reversed() {
                         guard npcs[j].isHostile else { continue }
                         if distance(p.position, npcs[j].position) < npcs[j].radius + 8 {
-                            applyDamageToNPC(j, damage: p.damage, creditKill: false, stationKill: true)
-                            spawnHitParticles(at: p.position, enemy: true)
-                            projectiles.remove(at: i)
+                            stationBoltHitNPC(projectileIndex: i, npcIndex: j, damage: p.damage, at: p.position)
                             break
                         }
                     }
@@ -4679,27 +4626,13 @@ final class GameEngine {
                 progressCombatMissions(scanned: ship.scannedByPlayer, killedFaction: ship.faction)
             }
             if ship.isCargo {
-                let pods = max(1, ship.cargoPodsRemaining)
-                for _ in 0..<pods {
-                    spawnLoot(
-                        at: ship.position + SIMD2(Float.random(in: -30...30), Float.random(in: -30...30)),
-                        credits: ship.dropCredits / max(1, pods),
-                        scrap: max(1, ship.dropScrap / pods)
-                    )
-                }
+                dumpCargoPods(from: ship)
             } else {
                 spawnLoot(at: ship.position, credits: ship.dropCredits / 2, scrap: ship.dropScrap)
             }
         } else if ship.isCargo {
             // Remaining pods dump on death (non-player kills)
-            let pods = max(1, ship.cargoPodsRemaining)
-            for _ in 0..<pods {
-                spawnLoot(
-                    at: ship.position + SIMD2(Float.random(in: -30...30), Float.random(in: -30...30)),
-                    credits: ship.dropCredits / max(1, pods),
-                    scrap: max(1, ship.dropScrap / pods)
-                )
-            }
+            dumpCargoPods(from: ship)
         }
 
         // Escort failure if protected hauler dies
@@ -4749,19 +4682,60 @@ final class GameEngine {
             hijackTradeLane(by: attackerName)
         }
 
-        var dmg = damage
-        if player.shield > 0 {
-            let absorbed = min(player.shield, dmg)
-            player.shield -= absorbed
-            dmg -= absorbed
-        }
-        if dmg > 0 {
-            player.hull -= dmg
+        let hullHit = damageThroughShields(damage)
+        if hullHit > 0 {
+            player.hull -= hullHit
             hurtFlash = 0.25
             invuln = 0.35
             audio.play(.hurt)
         } else {
             audio.play(.hit)
+        }
+    }
+
+    /// Shields take the hit first. The returned amount is what is left for the hull.
+    private func damageThroughShields(_ amount: Float) -> Float {
+        var dmg = amount
+        if player.shield > 0 {
+            let absorbed = min(player.shield, dmg)
+            player.shield -= absorbed
+            dmg -= absorbed
+        }
+        return dmg
+    }
+
+    private func stepNPCMotion(_ ship: inout NPCShip, dt: Float) {
+        let sp = simd_length(ship.velocity)
+        if sp > ship.speed {
+            ship.velocity = normalizeSafe(ship.velocity) * ship.speed
+        }
+        ship.velocity *= pow(0.99, dt * 60)
+        ship.position += ship.velocity * dt
+    }
+
+    private func nearestHostileMissileLock(from origin: SIMD2<Float>, excluding shipID: UUID) -> NPCShip? {
+        npcs
+            .filter {
+                $0.isHostile && !$0.isWingman && $0.id != shipID
+                    && distance($0.position, origin) <= Self.missileLockRange
+            }
+            .min(by: { distance($0.position, origin) < distance($1.position, origin) })
+    }
+
+    private func stationBoltHitNPC(projectileIndex i: Int, npcIndex j: Int, damage: Float, at pos: SIMD2<Float>) {
+        applyDamageToNPC(j, damage: damage, creditKill: false, stationKill: true)
+        spawnHitParticles(at: pos, enemy: true)
+        projectiles.remove(at: i)
+    }
+
+    private func dumpCargoPods(from ship: NPCShip) {
+        let pods = max(1, ship.cargoPodsRemaining)
+        for _ in 0..<pods {
+            spawnLoot(
+                at: ship.position + SIMD2(Float.random(in: -30...30), Float.random(in: -30...30)),
+                credits: ship.dropCredits / max(1, pods),
+                scrap: max(1, ship.dropScrap / pods)
+            )
         }
     }
 
@@ -5836,7 +5810,7 @@ final class GameEngine {
         stationMissions = GalaxyBuilder.generateMissions(station: docked, system: currentSystemName)
         missionSelectIndex = 0
         // Explore mission progress
-        progressExploreMissions(station: station.name)
+        progressExploreMissions()
         // Escort delivery check while docked
         tryCompleteEscortOnDock(station: station)
         let defensePaid = tryCompleteDefenseOnDock(station: station)
@@ -6019,7 +5993,7 @@ final class GameEngine {
         guard mineCooldown <= 0 else { return false }
         // Prefer derelicts when in range
         if tryMineWreck() { return true }
-        guard var sys = systems[currentSystemName] else { return false }
+        guard let sys = systems[currentSystemName] else { return false }
         guard let idx = sys.asteroids.enumerated()
             .filter({ distance($0.element.position, player.position) < $0.element.radius + 50 })
             .min(by: { distance($0.element.position, player.position) < distance($1.element.position, player.position) })?
@@ -6374,7 +6348,6 @@ final class GameEngine {
             removeActiveMission(at: index)
             postNews("Probe report accepted — \(targetName) chart data sold.")
         }
-        _ = m
     }
 
     private func removeActiveMission(at index: Int) {
@@ -6439,13 +6412,12 @@ final class GameEngine {
         }
     }
 
-    private func progressExploreMissions(station: String) {
+    private func progressExploreMissions() {
         for i in activeMissions.indices {
             if case .explore(let system) = activeMissions[i].kind, system == currentSystemName {
                 activeMissions[i].progress = 1
             }
         }
-        _ = station
     }
 
     private func purchaseUpgrade() {
@@ -6586,16 +6558,10 @@ final class GameEngine {
         switch code {
         case Self.keyEscape, Self.keyP:
             // Commit design (parts already paid for when equipped)
-            player.shipDesign = hangarDraft
             if let paintID = hangarDraft.loadout[.paint] {
-                for p in ShipPaint.allCases where p.builderPaintID == paintID {
-                    if !player.ownedPaints.contains(p) { player.ownedPaints.insert(p) }
-                    player.paintJob = p
-                    break
-                }
+                syncPaintJobFromHangarLivery(paintID)
             }
-            player.shipDesign = hangarDraft
-            player.applyUpgradeLevels()
+            publishHangarDraft()
             player.hull = min(player.hull, player.stats.maxHull)
             player.shield = min(player.shield, player.stats.maxShield)
             player.energy = min(player.energy, player.stats.maxEnergy)
@@ -6765,8 +6731,7 @@ final class GameEngine {
         modules.append(rack.emptyID)
         storeHangarModules(modules)
         setHangarBayIndex(modules.count - 1)
-        player.shipDesign = hangarDraft
-        player.applyUpgradeLevels()
+        publishHangarDraft()
         flash("\(rack.noun.capitalized) bay \(modules.count) installed (−\(cost) cr). Enter fits a part there.")
         audio.play(.win)
     }
@@ -6782,17 +6747,8 @@ final class GameEngine {
             audio.play(.select)
             return true
         }
-        let cost = hangarInstallCost(for: part)
+        guard let cost = chargeHangarInstall(for: part) else { return false }
         if cost > 0 {
-            guard player.credits >= cost else {
-                flash("Need \(cost) cr for \(part.name).")
-                audio.play(.hurt)
-                return false
-            }
-            player.credits -= cost
-            var owned = player.ownedShipParts ?? []
-            owned.insert(part.id)
-            player.ownedShipParts = owned
             flash("Bay \(bay + 1): \(part.name) (−\(cost) cr).")
             audio.play(.win)
         } else {
@@ -6801,8 +6757,7 @@ final class GameEngine {
         }
         modules = PartsCatalog.fitHardpoint(modules: modules, bay: bay, partID: part.id, emptyID: rack.emptyID)
         storeHangarModules(modules)
-        player.shipDesign = hangarDraft
-        player.applyUpgradeLevels()
+        publishHangarDraft()
         return true
     }
 
@@ -6816,17 +6771,8 @@ final class GameEngine {
             audio.play(.select)
             return true
         }
-        let cost = hangarInstallCost(for: part)
+        guard let cost = chargeHangarInstall(for: part) else { return false }
         if cost > 0 {
-            guard player.credits >= cost else {
-                flash("Need \(cost) cr for \(part.name).")
-                audio.play(.hurt)
-                return false
-            }
-            player.credits -= cost
-            var owned = player.ownedShipParts ?? []
-            owned.insert(part.id)
-            player.ownedShipParts = owned
             flash("Installed \(part.name) (−\(cost) cr).")
             audio.play(.win)
         } else {
@@ -6844,9 +6790,29 @@ final class GameEngine {
             syncPaintJobFromHangarLivery(part.id)
         }
         // Preview combat stats immediately while docked in hangar
+        publishHangarDraft()
+        return true
+    }
+
+    private func publishHangarDraft() {
         player.shipDesign = hangarDraft
         player.applyUpgradeLevels()
-        return true
+    }
+
+    /// Credits spent to install `part`. Nil when the pilot cannot pay. Zero when it is already owned.
+    private func chargeHangarInstall(for part: ShipPart) -> Int? {
+        let cost = hangarInstallCost(for: part)
+        guard cost > 0 else { return 0 }
+        guard player.credits >= cost else {
+            flash("Need \(cost) cr for \(part.name).")
+            audio.play(.hurt)
+            return nil
+        }
+        player.credits -= cost
+        var owned = player.ownedShipParts ?? []
+        owned.insert(part.id)
+        player.ownedShipParts = owned
+        return cost
     }
 
     /// Map hangar livery part → ShipPaint so hull colors stay consistent.
@@ -6917,8 +6883,7 @@ final class GameEngine {
             hangarDraft.extraSecondaries = Array(secondaries.dropFirst())
         }
         ensureHangarRequiredSlots()
-        player.shipDesign = hangarDraft
-        player.applyUpgradeLevels()
+        publishHangarDraft()
         syncHangarPartIndex()
         audio.play(.win)
     }
@@ -7202,7 +7167,6 @@ final class GameEngine {
             audio.play(.hurt)
             return
         }
-        _ = st
         guard player.rep.repPirate >= 10 || player.isDirty else {
             flash("Need pirate standing (rep ≥ 10) or dirty flag for protection.")
             audio.play(.hurt)
@@ -7226,7 +7190,6 @@ final class GameEngine {
             return
         }
         let need = Player.maxMissiles - player.missiles
-        let packs = max(1, (min(Player.missilePackSize, need) + Player.missilePackSize - 1) / Player.missilePackSize)
         // Buy one pack at a time (up to pack size or space)
         let add = min(Player.missilePackSize, need)
         let cost = Player.missilePackCost
@@ -7239,7 +7202,6 @@ final class GameEngine {
         player.missiles = min(Player.maxMissiles, player.missiles + add)
         flash("Missile reload +\(add) (−\(cost) cr). Racks \(player.missiles)/\(Player.maxMissiles).")
         audio.play(.pickup)
-        _ = packs
     }
 
     private func buyAlienTech(_ tech: Blueprint) {
@@ -7602,48 +7564,6 @@ final class GameEngine {
         removeActiveMission(at: index)
         player.storyCapitalKill = true
         checkStoryProgress(context: "defense")
-    }
-
-    private func cyclePaint(_ delta: Int) {
-        let all = ShipPaint.allCases
-        guard let i = all.firstIndex(of: player.paintJob) else { return }
-        let next = all[(i + delta + all.count) % all.count]
-        // Preview only owned paints freely; unowned stay preview until purchased
-        player.paintJob = next
-        // Keep modular hangar livery in sync for live ship art
-        var design = player.shipDesign
-        design.loadout[.paint] = next.builderPaintID
-        player.shipDesign = design
-        audio.play(.select)
-        if player.ownedPaints.contains(next) {
-            flash("Paint: \(next.displayName)")
-        } else {
-            flash("Preview: \(next.displayName) — \(next.unlockCost) cr to unlock")
-        }
-    }
-
-    private func equipOrBuyPaint() {
-        let paint = player.paintJob
-        if player.ownedPaints.contains(paint) {
-            var design = player.shipDesign
-            design.loadout[.paint] = paint.builderPaintID
-            player.shipDesign = design
-            flash("Equipped \(paint.displayName).")
-            audio.play(.select)
-            return
-        }
-        guard player.credits >= paint.unlockCost else {
-            flash("Need \(paint.unlockCost) cr for \(paint.displayName).")
-            audio.play(.hurt)
-            return
-        }
-        player.credits -= paint.unlockCost
-        player.ownedPaints.insert(paint)
-        var design = player.shipDesign
-        design.loadout[.paint] = paint.builderPaintID
-        player.shipDesign = design
-        flash("Unlocked paint: \(paint.displayName) (−\(paint.unlockCost) cr).")
-        audio.play(.win)
     }
 
     func recordMarketIntel(for station: Station, system: String) {
@@ -8499,7 +8419,7 @@ final class GameEngine {
             }
         }
         // Wrecks — mark discovered when near (bonus once)
-        guard var sys = systems[currentSystemName] else { return }
+        guard let sys = systems[currentSystemName] else { return }
         for i in sys.wrecks.indices {
             let w = sys.wrecks[i]
             let key = wreckKey(w)
@@ -8522,7 +8442,6 @@ final class GameEngine {
                 discoverAnomaly(a, interact: false)
             }
         }
-        _ = sys
     }
 
     private func anomalyKey(_ a: AnomalySite) -> String {
@@ -8914,13 +8833,6 @@ final class GameEngine {
     private func menuNotice(_ text: String) {
         menuFlash = text
         menuFlashTimer = 2.5
-    }
-
-    // Allow renderer / keys to sell via F when on trade tab
-    func handleTradeSellShortcut() {
-        if phase == .docked, stationTab == .trade {
-            sellCommodity()
-        }
     }
 
     func dockedSecondaryAction() {

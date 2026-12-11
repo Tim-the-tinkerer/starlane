@@ -135,7 +135,6 @@ enum ShipArt {
         let engineCore = accent.blended(withFraction: 0.3, of: NSColor(calibratedRed: 1, green: 0.5, blue: 0.15, alpha: 1))
             ?? NSColor(calibratedRed: 1.0, green: 0.55, blue: 0.2, alpha: 1)
         let pulse = 0.55 + 0.45 * sin(time * 12)
-        _ = white // used below for highlights
 
         // --- Main wing planform (broad diamond / cranked delta, top-down) ---
         fillPath(ctx, color: hull, points: [

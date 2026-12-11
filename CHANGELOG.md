@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ---
 
+## [1.0.50] — 2026-12-06
+
+### Changed
+- **README.** It describes how the game plays. Release notes stay in this changelog.
+- **Source.** Ship spawning, shield hits, missile locks, station guns, cargo drops, and map markers each use one shared path. Unused helpers are gone. Flight, combat, jobs, the hangar, and saves are unchanged.
+
+---
+
 ## [1.0.49] — 2026-12-06
 
 ### Fixed

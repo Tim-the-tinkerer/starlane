@@ -6,7 +6,6 @@ import simd
 enum Renderer {
     static func draw(ctx: CGContext, bounds: CGRect, engine: GameEngine) {
         let w = bounds.width
-        let h = bounds.height
 
         // Background
         Theme.void.setFill()
@@ -69,8 +68,6 @@ enum Renderer {
             drawCenteredText(engine.menuFlash, in: CGRect(x: 0, y: 70, width: w, height: 30),
                              font: .systemFont(ofSize: 14, weight: .medium), color: Theme.gold)
         }
-
-        _ = h
     }
 
     // MARK: - World
@@ -91,11 +88,11 @@ enum Renderer {
         // Planets & moons (behind stations / ships)
         for planet in sys.planets {
             let p = worldToScreen(planet.position, camera: cam, bounds: bounds)
-            drawPlanet(ctx: ctx, at: p, planet: planet, time: engine.time)
+            drawPlanet(ctx: ctx, at: p, planet: planet)
             for moon in planet.moons {
                 let mp = moon.position(around: planet.position, time: engine.time)
                 let sp = worldToScreen(mp, camera: cam, bounds: bounds)
-                drawMoon(ctx: ctx, at: sp, moon: moon, time: engine.time)
+                drawMoon(ctx: ctx, at: sp, moon: moon)
             }
         }
 
@@ -809,7 +806,7 @@ enum Renderer {
                  font: .systemFont(ofSize: 11, weight: .medium), color: Theme.gold.withAlphaComponent(0.7), align: .center)
     }
 
-    private static func drawPlanet(ctx: CGContext, at p: CGPoint, planet: Planet, time: Float) {
+    private static func drawPlanet(ctx: CGContext, at p: CGPoint, planet: Planet) {
         let r = CGFloat(planet.radius)
         // Atmosphere glow
         if let atmo = planet.atmosphere {
@@ -851,10 +848,9 @@ enum Renderer {
         drawText(planet.name, at: CGPoint(x: p.x, y: p.y - r - 16),
                  font: .systemFont(ofSize: 12, weight: .semibold),
                  color: Theme.textPrimary.withAlphaComponent(0.75), align: .center)
-        _ = time
     }
 
-    private static func drawMoon(ctx: CGContext, at p: CGPoint, moon: Moon, time: Float) {
+    private static func drawMoon(ctx: CGContext, at p: CGPoint, moon: Moon) {
         let r = CGFloat(moon.radius)
         ctx.setFillColor(CGColor(red: CGFloat(moon.color.0), green: CGFloat(moon.color.1),
                                  blue: CGFloat(moon.color.2), alpha: 1))
@@ -866,7 +862,6 @@ enum Renderer {
         ctx.strokeEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
         drawText(moon.name, at: CGPoint(x: p.x, y: p.y - r - 10),
                  font: .systemFont(ofSize: 9), color: Theme.textMuted, align: .center)
-        _ = time
     }
 
     private static func drawTradeLane(
@@ -1758,14 +1753,7 @@ enum Renderer {
             return
         }
 
-        let col: NSColor = {
-            switch nav.colorHint {
-            case "gate": return Theme.gate
-            case "escort": return Theme.gold
-            case "mission": return Theme.warning
-            default: return Theme.station
-            }
-        }()
+        let col = navColor(nav.colorHint)
 
         drawText("NAV", at: CGPoint(x: panel.minX + 12, y: panel.maxY - 18),
                  font: .systemFont(ofSize: 10, weight: .bold), color: col)
@@ -1882,6 +1870,31 @@ enum Renderer {
         return String(s.prefix(7)) + "…"
     }
 
+    private static func navColor(_ hint: String) -> NSColor {
+        switch hint {
+        case "gate": return Theme.gate
+        case "escort": return Theme.gold
+        case "mission": return Theme.warning
+        default: return Theme.station
+        }
+    }
+
+    private static func diamondPath(at p: CGPoint, size s: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: p.x, y: p.y + s))
+        path.addLine(to: CGPoint(x: p.x + s, y: p.y))
+        path.addLine(to: CGPoint(x: p.x, y: p.y - s))
+        path.addLine(to: CGPoint(x: p.x - s, y: p.y))
+        path.closeSubpath()
+        return path
+    }
+
+    private static func fillDiamond(ctx: CGContext, at p: CGPoint, size s: CGFloat, color: NSColor) {
+        ctx.setFillColor(color.cgColor)
+        ctx.addPath(diamondPath(at: p, size: s))
+        ctx.fillPath()
+    }
+
     private static func drawNavEdgeMarker(ctx: CGContext, bounds: CGRect, engine: GameEngine) {
         guard let nav = engine.resolveNav() else { return }
         let cam = engine.camera
@@ -1893,8 +1906,8 @@ enum Renderer {
 
         let cx = bounds.midX
         let cy = bounds.midY
-        var dx = screen.x - cx
-        var dy = screen.y - cy
+        let dx = screen.x - cx
+        let dy = screen.y - cy
         // Intersect with inset rectangle from center
         let hw = inset.width / 2
         let hh = inset.height / 2
@@ -1903,23 +1916,11 @@ enum Renderer {
         let scale = min(scaleX, scaleY)
         let edge = CGPoint(x: cx + dx * scale, y: cy + dy * scale)
 
-        let col: NSColor = {
-            switch nav.colorHint {
-            case "gate": return Theme.gate
-            case "escort": return Theme.gold
-            case "mission": return Theme.warning
-            default: return Theme.station
-            }
-        }()
+        let col = navColor(nav.colorHint)
 
         // Diamond
         let s: CGFloat = 10
-        let path = CGMutablePath()
-        path.move(to: CGPoint(x: edge.x, y: edge.y + s))
-        path.addLine(to: CGPoint(x: edge.x + s, y: edge.y))
-        path.addLine(to: CGPoint(x: edge.x, y: edge.y - s))
-        path.addLine(to: CGPoint(x: edge.x - s, y: edge.y))
-        path.closeSubpath()
+        let path = diamondPath(at: edge, size: s)
         ctx.setFillColor(col.withAlphaComponent(0.9).cgColor)
         ctx.addPath(path)
         ctx.fillPath()
@@ -2012,17 +2013,10 @@ enum Renderer {
         for g in sys.gates {
             let p = map(g.position)
             let isNav = nav.map { distance($0.position, g.position) < 5 } ?? false
-            ctx.setFillColor((isNav ? Theme.gold : Theme.gate).cgColor)
-            // Diamond
-            let s: CGFloat = isNav ? 5 : 4
-            let path = CGMutablePath()
-            path.move(to: CGPoint(x: p.x, y: p.y + s))
-            path.addLine(to: CGPoint(x: p.x + s, y: p.y))
-            path.addLine(to: CGPoint(x: p.x, y: p.y - s))
-            path.addLine(to: CGPoint(x: p.x - s, y: p.y))
-            path.closeSubpath()
-            ctx.addPath(path)
-            ctx.fillPath()
+            fillDiamond(
+                ctx: ctx, at: p, size: isNav ? 5 : 4,
+                color: isNav ? Theme.gold : Theme.gate
+            )
             drawText(shortName(g.destinationSystem), at: CGPoint(x: p.x, y: p.y + 8),
                      font: .systemFont(ofSize: 8, weight: isNav ? .bold : .medium),
                      color: isNav ? Theme.gold : Theme.gate, align: .center)
@@ -2226,15 +2220,7 @@ enum Renderer {
             let isNav = activeNav.map { distance($0.position, g.position) < 5 } ?? false
             let col = isSel || isNav ? Theme.gold : Theme.gate
             let s: CGFloat = isSel ? 10 : 8
-            let path = CGMutablePath()
-            path.move(to: CGPoint(x: p.x, y: p.y + s))
-            path.addLine(to: CGPoint(x: p.x + s, y: p.y))
-            path.addLine(to: CGPoint(x: p.x, y: p.y - s))
-            path.addLine(to: CGPoint(x: p.x - s, y: p.y))
-            path.closeSubpath()
-            ctx.setFillColor(col.cgColor)
-            ctx.addPath(path)
-            ctx.fillPath()
+            fillDiamond(ctx: ctx, at: p, size: s, color: col)
             if isSel {
                 ctx.setStrokeColor(Theme.gold.cgColor)
                 ctx.setLineWidth(2)
@@ -2582,8 +2568,6 @@ enum Renderer {
                  font: .systemFont(ofSize: 14, weight: .semibold),
                  color: station.isEnemyBase ? Theme.pirate : Theme.textPrimary)
         y -= 28
-        let planets = p.discoveredPlanets.count
-        let wrecks = p.discoveredWrecks.count
         let mods = p.unlockedBlueprints.isEmpty
             ? "none"
             : p.unlockedBlueprints.map(\.displayName).sorted().joined(separator: ", ")
@@ -3322,7 +3306,7 @@ enum Renderer {
 
         drawText("STARLANE", at: CGPoint(x: cx, y: bounds.height * 0.72),
                  font: .systemFont(ofSize: 52, weight: .heavy), color: Theme.accent, align: .center)
-        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.31"
+        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.50"
         drawText("v\(ver)  ·  Freelance the frontier. Trade. Fight. Survive.",
                  at: CGPoint(x: cx, y: bounds.height * 0.72 - 36),
                  font: .systemFont(ofSize: 14), color: Theme.textSecondary, align: .center)

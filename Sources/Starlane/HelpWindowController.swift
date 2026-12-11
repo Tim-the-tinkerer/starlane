@@ -49,7 +49,7 @@ final class HelpWindowController: NSWindowController {
     required init?(coder: NSCoder) { nil }
 
     private static let helpText = """
-    STARLANE  1.0.49
+    STARLANE  1.0.50
     A Freelancer-style space adventure
 
     STORY

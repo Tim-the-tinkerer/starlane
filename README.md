@@ -1,6 +1,6 @@
 # Starlane
 
-**Version 1.0.49**
+**Version 1.0.50**
 
 A Freelancer-style space adventure for macOS. Fly a modular ship across stations, freelanes, and open systems. Trade, take contracts, fight, and chart what the lanes leave unmarked.
 

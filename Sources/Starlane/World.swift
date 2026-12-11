@@ -1245,45 +1245,38 @@ enum GalaxyBuilder {
         case .pirate:
             let roll = Float.random(in: 0...1)
             if roll < 0.18 {
-                // Missile bomber
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
+                return combatShip(
+                    at: pos,
                     hull: Float.random(in: 90...120), maxHull: 120,
                     shield: Float.random(in: 30...50), maxShield: 50,
                     faction: .pirate, hullType: .pirateBomber,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: Int.random(in: 180...380), dropScrap: Int.random(in: 3...7),
                     name: ["Bombard", "Rack Hulk", "Missile Maw", "Torpedo Rook"].randomElement()!,
                     speed: Float.random(in: 120...155), damage: Float.random(in: 10...14), radius: 22,
-                    missileAmmo: Int.random(in: 6...10)
+                    credits: Int.random(in: 180...380), scrap: Int.random(in: 3...7),
+                    missiles: Int.random(in: 6...10)
                 )
             }
             if roll < 0.45 {
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
+                return combatShip(
+                    at: pos,
                     hull: Float.random(in: 70...100), maxHull: 100,
                     shield: Float.random(in: 35...55), maxShield: 55,
                     faction: .pirate, hullType: .pirateGunship,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: Int.random(in: 140...320), dropScrap: Int.random(in: 2...6),
                     name: ["Gunship", "Reaver", "Iron Maw", "Marauder"].randomElement()!,
                     speed: Float.random(in: 140...180), damage: Float.random(in: 12...18), radius: 20,
-                    missileAmmo: Int.random(in: 3...5)
+                    credits: Int.random(in: 140...320), scrap: Int.random(in: 2...6),
+                    missiles: Int.random(in: 3...5)
                 )
             }
-            var raider = NPCShip(
-                id: UUID(), position: pos, velocity: .zero,
-                angle: Float.random(in: 0...(2 * .pi)),
+            var raider = combatShip(
+                at: pos,
                 hull: Float.random(in: 40...70), maxHull: 70,
                 shield: Float.random(in: 20...40), maxShield: 40,
                 faction: .pirate, hullType: .pirateRaider,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: Int.random(in: 80...220), dropScrap: Int.random(in: 1...4),
                 name: ["Raider", "Corsair", "Scourge", "Black Fang", "Wraith"].randomElement()!,
                 speed: Float.random(in: 170...230), damage: Float.random(in: 8...14), radius: 16,
-                missileAmmo: Int.random(in: 0...2)
+                credits: Int.random(in: 80...220), scrap: Int.random(in: 1...4),
+                missiles: Int.random(in: 0...2)
             )
             raider.isWanted = true
             raider.manifest = [.weapons: Int.random(in: 1...4), .scrap: Int.random(in: 2...6)]
@@ -1295,112 +1288,116 @@ enum GalaxyBuilder {
         case .police:
             let roll = Float.random(in: 0...1)
             if roll < 0.25 {
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
-                    hull: 130, maxHull: 130, shield: 85, maxShield: 85,
+                return combatShip(
+                    at: pos, hull: 130, maxHull: 130, shield: 85, maxShield: 85,
                     faction: .police, hullType: .policeEnforcer,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: 80, dropScrap: 2,
                     name: ["Enforcer", "Riot Cruiser", "Badge Heavy", "Law Hammer"].randomElement()!,
                     speed: 175, damage: 18, radius: 19,
-                    missileAmmo: Int.random(in: 3...6)
+                    credits: 80, scrap: 2, missiles: Int.random(in: 3...6)
                 )
             }
             if roll < 0.55 {
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
-                    hull: 70, maxHull: 70, shield: 50, maxShield: 50,
+                return combatShip(
+                    at: pos, hull: 70, maxHull: 70, shield: 50, maxShield: 50,
                     faction: .police, hullType: .interceptor,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: 45, dropScrap: 1,
                     name: ["Interceptor", "Needle", "Pursuit"].randomElement()!,
                     speed: 250, damage: 14, radius: 14,
-                    missileAmmo: Int.random(in: 2...4)
+                    credits: 45, scrap: 1, missiles: Int.random(in: 2...4)
                 )
             }
-            return NPCShip(
-                id: UUID(), position: pos, velocity: .zero,
-                angle: Float.random(in: 0...(2 * .pi)),
-                hull: 90, maxHull: 90, shield: 60, maxShield: 60,
+            return combatShip(
+                at: pos, hull: 90, maxHull: 90, shield: 60, maxShield: 60,
                 faction: .police, hullType: .patrol,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: 50, dropScrap: 1,
                 name: ["Patrol Cruiser", "Watchdog", "Lane Cop"].randomElement()!,
                 speed: 200, damage: 12, radius: 17,
-                missileAmmo: Int.random(in: 1...3)
+                credits: 50, scrap: 1, missiles: Int.random(in: 1...3)
             )
 
         case .militia:
             if Float.random(in: 0...1) < 0.35 {
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
-                    hull: 120, maxHull: 120, shield: 70, maxShield: 70,
+                return combatShip(
+                    at: pos, hull: 120, maxHull: 120, shield: 70, maxShield: 70,
                     faction: .militia, hullType: .militiaFrigate,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: 70, dropScrap: 2,
                     name: ["Militia Frigate", "Frontier Guard", "Kestrel Wing"].randomElement()!,
                     speed: 165, damage: 15, radius: 18,
-                    missileAmmo: Int.random(in: 2...5)
+                    credits: 70, scrap: 2, missiles: Int.random(in: 2...5)
                 )
             }
-            return NPCShip(
-                id: UUID(), position: pos, velocity: .zero,
-                angle: Float.random(in: 0...(2 * .pi)),
-                hull: 80, maxHull: 80, shield: 50, maxShield: 50,
+            return combatShip(
+                at: pos, hull: 80, maxHull: 80, shield: 50, maxShield: 50,
                 faction: .militia, hullType: .militiaCutter,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: 40, dropScrap: 1,
                 name: ["Militia Cutter", "Border Skiff", "Patrol Boat"].randomElement()!,
                 speed: 190, damage: 10, radius: 15,
-                missileAmmo: Int.random(in: 1...3)
+                credits: 40, scrap: 1, missiles: Int.random(in: 1...3)
             )
 
         case .alien:
             let roll = Float.random(in: 0...1)
             if roll < 0.28 {
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
+                return combatShip(
+                    at: pos,
                     hull: Float.random(in: 110...150), maxHull: 150,
                     shield: Float.random(in: 70...100), maxShield: 100,
                     faction: .alien, hullType: .alienWarden,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: Int.random(in: 280...520), dropScrap: Int.random(in: 4...9),
                     name: ["Vael Warden", "Spire Guard", "Lattice Drake", "Resonant"].randomElement()!,
                     speed: Float.random(in: 160...200), damage: Float.random(in: 16...22), radius: 22,
-                    missileAmmo: Int.random(in: 4...7)
+                    credits: Int.random(in: 280...520), scrap: Int.random(in: 4...9),
+                    missiles: Int.random(in: 4...7)
                 )
             }
             if roll < 0.55 {
-                return NPCShip(
-                    id: UUID(), position: pos, velocity: .zero,
-                    angle: Float.random(in: 0...(2 * .pi)),
+                return combatShip(
+                    at: pos,
                     hull: Float.random(in: 75...105), maxHull: 105,
                     shield: Float.random(in: 55...80), maxShield: 80,
                     faction: .alien, hullType: .alienStalker,
-                    targetID: nil, fireCooldown: 0, aiTimer: 0,
-                    dropCredits: Int.random(in: 200...400), dropScrap: Int.random(in: 3...7),
                     name: ["Vael Stalker", "Phase Hunter", "Silent Spine", "Echo Fang"].randomElement()!,
                     speed: Float.random(in: 195...245), damage: Float.random(in: 14...19), radius: 17,
-                    missileAmmo: Int.random(in: 3...5)
+                    credits: Int.random(in: 200...400), scrap: Int.random(in: 3...7),
+                    missiles: Int.random(in: 3...5)
                 )
             }
-            return NPCShip(
-                id: UUID(), position: pos, velocity: .zero,
-                angle: Float.random(in: 0...(2 * .pi)),
+            return combatShip(
+                at: pos,
                 hull: Float.random(in: 55...85), maxHull: 85,
                 shield: Float.random(in: 45...70), maxShield: 70,
                 faction: .alien, hullType: .alienSkimmer,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: Int.random(in: 160...340), dropScrap: Int.random(in: 2...6),
                 name: ["Vael Skimmer", "Shard Flyer", "Null Ray", "Glass Needle"].randomElement()!,
                 speed: Float.random(in: 210...270), damage: Float.random(in: 11...16), radius: 15,
-                missileAmmo: Int.random(in: 2...4)
+                credits: Int.random(in: 160...340), scrap: Int.random(in: 2...6),
+                missiles: Int.random(in: 2...4)
             )
         }
+    }
+
+    /// Combat and law hulls share the same idle fields. Hull and shield can spawn below their maximum.
+    private static func combatShip(
+        at pos: SIMD2<Float>,
+        hull: Float, maxHull: Float,
+        shield: Float, maxShield: Float,
+        faction: Faction, hullType: HullType,
+        name: String,
+        speed: Float, damage: Float, radius: Float,
+        credits: Int, scrap: Int,
+        missiles: Int,
+        angle: Float = Float.random(in: 0...(2 * .pi)),
+        wingman: Bool = false,
+        capital: Bool = false
+    ) -> NPCShip {
+        NPCShip(
+            id: UUID(), position: pos, velocity: .zero,
+            angle: angle,
+            hull: hull, maxHull: maxHull,
+            shield: shield, maxShield: maxShield,
+            faction: faction, hullType: hullType,
+            targetID: nil, fireCooldown: 0, aiTimer: 0,
+            dropCredits: credits, dropScrap: scrap,
+            name: name,
+            speed: speed, damage: damage, radius: radius,
+            missileAmmo: missiles,
+            isWingman: wingman,
+            isCapital: capital
+        )
     }
 
     /// Civilian cargo fleet — freighters, tankers, barges, couriers, etc.
@@ -1490,37 +1487,25 @@ enum GalaxyBuilder {
         var ship: NPCShip
         switch role {
         case .gunner:
-            ship = NPCShip(
-                id: UUID(), position: pos, velocity: .zero, angle: 0,
-                hull: 110, maxHull: 110, shield: 80, maxShield: 80,
-                faction: .militia, hullType: .interceptor,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: 0, dropScrap: 0,
-                name: role.callsign,
+            ship = combatShip(
+                at: pos, hull: 110, maxHull: 110, shield: 80, maxShield: 80,
+                faction: .militia, hullType: .interceptor, name: role.callsign,
                 speed: 250, damage: 18, radius: 14,
-                missileAmmo: 5, isWingman: true
+                credits: 0, scrap: 0, missiles: 5, angle: 0, wingman: true
             )
         case .scout:
-            ship = NPCShip(
-                id: UUID(), position: pos, velocity: .zero, angle: 0,
-                hull: 75, maxHull: 75, shield: 55, maxShield: 55,
-                faction: .militia, hullType: .courier,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: 0, dropScrap: 0,
-                name: role.callsign,
+            ship = combatShip(
+                at: pos, hull: 75, maxHull: 75, shield: 55, maxShield: 55,
+                faction: .militia, hullType: .courier, name: role.callsign,
                 speed: 290, damage: 11, radius: 13,
-                missileAmmo: 2, isWingman: true
+                credits: 0, scrap: 0, missiles: 2, angle: 0, wingman: true
             )
         case .tug:
-            ship = NPCShip(
-                id: UUID(), position: pos, velocity: .zero, angle: 0,
-                hull: 160, maxHull: 160, shield: 90, maxShield: 90,
-                faction: .militia, hullType: .freighter,
-                targetID: nil, fireCooldown: 0, aiTimer: 0,
-                dropCredits: 0, dropScrap: 0,
-                name: role.callsign,
+            ship = combatShip(
+                at: pos, hull: 160, maxHull: 160, shield: 90, maxShield: 90,
+                faction: .militia, hullType: .freighter, name: role.callsign,
                 speed: 180, damage: 12, radius: 18,
-                missileAmmo: 1, isWingman: true
+                credits: 0, scrap: 0, missiles: 1, angle: 0, wingman: true
             )
         }
         ship.wingmanRole = role
@@ -1533,17 +1518,14 @@ enum GalaxyBuilder {
         let resolved = (trimmed?.isEmpty == false)
             ? trimmed!
             : ["Dread Hulk", "Black Sovereign", "Raid Carrier", "Void Tyrant"].randomElement()!
-        return NPCShip(
-            id: UUID(), position: pos, velocity: .zero,
-            angle: Float.random(in: 0...(2 * .pi)),
-            hull: 420, maxHull: 420, shield: 180, maxShield: 180,
+        return combatShip(
+            at: pos, hull: 420, maxHull: 420, shield: 180, maxShield: 180,
             faction: .pirate, hullType: .pirateGunship,
-            targetID: nil, fireCooldown: 0, aiTimer: 0,
-            dropCredits: Int.random(in: 800...1400), dropScrap: Int.random(in: 8...14),
             name: resolved,
             speed: 95, damage: 22, radius: 36,
-            missileAmmo: Int.random(in: 6...10),
-            isCapital: true
+            credits: Int.random(in: 800...1400), scrap: Int.random(in: 8...14),
+            missiles: Int.random(in: 6...10),
+            capital: true
         )
     }
 
@@ -1781,17 +1763,6 @@ enum GalaxyBuilder {
             offer.sellPrice = max(1, Int(Float(offer.sellPrice) * 0.72))
             offer.buyPrice = max(1, Int(Float(offer.buyPrice) * 1.15))
             offer.stock = max(offer.stock, Int.random(in: 40...90))
-            station.market[c] = offer
-        }
-    }
-
-    static func refreshMarket(_ station: inout Station) {
-        for c in Commodity.allCases {
-            guard var offer = station.market[c] else { continue }
-            offer.stock = min(150, offer.stock + Int.random(in: 0...8))
-            let noise = Float.random(in: 0.97...1.03)
-            offer.buyPrice = max(1, Int(Float(offer.buyPrice) * noise))
-            offer.sellPrice = max(offer.buyPrice + 1, Int(Float(offer.sellPrice) * noise))
             station.market[c] = offer
         }
     }

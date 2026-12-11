@@ -40,15 +40,6 @@ struct ModularShipStats: Equatable {
     var hasRepair: Bool
 }
 
-struct RatingBars: Equatable {
-    var speed: Double
-    var agility: Double
-    var armor: Double
-    var shield: Double
-    var firepower: Double
-    var power: Double
-}
-
 // MARK: - Design
 
 struct ShipDesign: Codable, Equatable {
@@ -75,7 +66,6 @@ struct ShipDesign: Codable, Equatable {
     }
 
     mutating func setPart(_ part: ShipPart) {
-        guard part.slot == part.slot else { return }
         loadout[part.slot] = part.id
     }
 
@@ -263,19 +253,6 @@ struct ShipDesign: Codable, Equatable {
             count: max(1, part.projectileCount),
             spread: part.spread,
             color: color
-        )
-    }
-
-    func ratingBars() -> RatingBars {
-        let st = computeStats()
-        func clamp(_ v: Double) -> Double { min(100, max(0, v)) }
-        return RatingBars(
-            speed: clamp((st.maxSpeed - 80) / 3.4),
-            agility: clamp((st.turnRate - 1.5) * 25),
-            armor: clamp(st.armor / 3.2),
-            shield: clamp(st.maxShield / 2),
-            firepower: clamp(st.dps / 1.8),
-            power: clamp(st.energy / 3)
         )
     }
 

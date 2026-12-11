@@ -1,6 +1,6 @@
 # Starlane Help
 
-**Version 1.0.49**
+**Version 1.0.50**
 
 A Freelancer-style space adventure — trade, fight, dock, and freelane across the frontier.
 

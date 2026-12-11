@@ -1,0 +1,169 @@
+{
+  "" : {
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Starlane-primary.dia",
+    "emit-module-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Starlane-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Starlane-primary-emit-module.dia",
+    "pch" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Starlane-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Starlane-primary.swiftdeps"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/AudioManager.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/AudioManager~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ContractRules.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ContractRules~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/Entities.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Entities~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/GameEngine.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameEngine~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/GameView.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameView~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/GameWindowController.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/GameWindowController~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/HelpWindowController.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/HelpWindowController~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/Renderer.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Renderer~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/SaveGame.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/SaveGame~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipArt.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipArt~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipBuilder/PartsCatalog.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/PartsCatalog~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipBuilder/ShipDesign.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDesign~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipBuilder/ShipDrawing.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/ShipDrawing~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/StarlaneApp.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/StarlaneApp~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/Theme.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/Theme~partial.swiftmodule"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/World.swift" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.dia",
+    "index-unit-output-path" : "/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.o",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World.swiftdeps",
+    "swiftmodule" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Debug/Starlane-p.build/Objects-normal/arm64/World~partial.swiftmodule"
+  }
+}

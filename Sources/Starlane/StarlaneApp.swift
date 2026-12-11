@@ -171,8 +171,8 @@ final class StarlaneAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func showAbout(_ sender: Any?) {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.50"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "50"
         let credits = NSMutableAttributedString()
         credits.append(NSAttributedString(
             string: "A Freelancer-style space adventure.\nTrade the lanes. Fight pirates. Dock, outfit, freelane.\n\n",

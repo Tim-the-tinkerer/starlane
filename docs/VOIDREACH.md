@@ -1,6 +1,6 @@
 # Voidreach — Outer Sector Guide
 
-**Starlane 1.0.31** — Hidden outer sector reachable only via a wormhole in Nyx. Home of the Vael aliens, alien bases, purchasable alien tech, and hard space weather (radiation, ion storms, EM blackout).
+**Starlane 1.0.50** — Hidden outer sector reachable only via a wormhole in Nyx. Home of the Vael aliens, alien bases, purchasable alien tech, and hard space weather (radiation, ion storms, EM blackout).
 
 ---
 

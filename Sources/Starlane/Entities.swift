@@ -165,44 +165,6 @@ enum WeaponMode: String, Codable, CaseIterable {
     case pulse
     case rail
 
-    var displayName: String {
-        switch self {
-        case .laser: return "Lasers"
-        case .plasma: return "Plasma Cannon"
-        case .pulse: return "Pulse Array"
-        case .rail: return "Rail Lance"
-        }
-    }
-
-    var shortName: String {
-        switch self {
-        case .laser: return "LASER"
-        case .plasma: return "PLASMA"
-        case .pulse: return "PULSE"
-        case .rail: return "RAIL"
-        }
-    }
-
-    /// Key 1–4 selection order.
-    var hotkeyIndex: Int {
-        switch self {
-        case .laser: return 1
-        case .plasma: return 2
-        case .pulse: return 3
-        case .rail: return 4
-        }
-    }
-
-    static func fromHotkey(_ n: Int) -> WeaponMode? {
-        switch n {
-        case 1: return .laser
-        case 2: return .plasma
-        case 3: return .pulse
-        case 4: return .rail
-        default: return nil
-        }
-    }
-
     /// Unknown future modes fall back to lasers so old clients / bad data still load.
     init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
