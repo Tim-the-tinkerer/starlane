@@ -1647,10 +1647,32 @@ struct NPCShip: Identifiable {
     var isWanted: Bool = false
     /// Cargo manifest revealed after scan.
     var manifest: [Commodity: Int] = [:]
+    /// Extra catalog guns fired with the hull's own volley. Empty on a stock ship.
+    var fittedGuns: [String] = []
+    /// Afterburner, nanites, or plating. No scanner range and no hull repair.
+    var fittedUtilities: [String] = []
+    /// Multiplier on the hull's classic shot. 1 leaves today's damage alone.
+    var threatDamageScale: Float = 1
+    /// Fraction of catalog damage for each extra gun. 0 skips those shots.
+    var extraDamageScale: Float = 0
+    /// Nanites use 1.12. Anything else stays at the hull's normal shield regen.
+    var shieldRegenScale: Float = 1
+    /// Player threat tier this kit was built for. Wingmen refit from it on a jump.
+    var appliedThreatTier: Int = 0
 
     var isHostile: Bool { faction == .pirate || faction == .alien }
     var isCargo: Bool { hullType.isCargo || faction == .trader }
     var isAlien: Bool { faction == .alien }
+
+    /// Scan line for a ship that has climbed past a stock fit.
+    var fitBlurb: String? {
+        guard !fittedGuns.isEmpty else { return nil }
+        var bits = ["\(fittedGuns.count) gun" + (fittedGuns.count == 1 ? "" : "s")]
+        if fittedUtilities.contains("util_afterburner") { bits.append("burner") }
+        if fittedUtilities.contains("util_drone") { bits.append("nanites") }
+        if fittedUtilities.contains("util_armor") { bits.append("plating") }
+        return bits.joined(separator: " · ")
+    }
 
     /// Cruise speed while locked to a freelane (slower than player for ambush gameplay).
     /// Tuned for expanded systems (~7× world scale).

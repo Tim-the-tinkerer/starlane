@@ -1,6 +1,6 @@
 # Starlane Help
 
-**Version 1.0.50**
+**Version 1.0.51**
 
 A Freelancer-style space adventure — trade, fight, dock, and freelane across the frontier.
 
@@ -107,6 +107,8 @@ HUD shows `B:MSL n/10` or `B:Seeker Pods` (etc.). If hangar mode has nothing fit
 | **Police** | Patrol, Interceptor, **Enforcer** | Blue lasers / pulse; enforcers rail |
 | **Militia** | Cutter, **Frigate** | Green bolts / rail frigate |
 | **Vael** | Skimmer, Stalker, Warden | Teal plasma / pulse stalkers |
+
+Those hulls keep that gun feel. As your Mk amplifiers and hangar bays go up, the same factions add guns, shields, and utilities. Pirates favor extra guns and speed. Police favor heavier guns and thicker shields. Militia sits between them. Vael run the hottest kits. Freighters stay lightly armed. A hired wingman stays a step behind the hostiles. A scan that finds extra guns lists them on the target panel.
 
 ## Contracts & scan
 

@@ -1113,7 +1113,7 @@ enum GalaxyBuilder {
         }
     }
 
-    static func spawnNPCs(in system: StarSystem, count: Int) -> [NPCShip] {
+    static func spawnNPCs(in system: StarSystem, count: Int, threatTier: Int = 0) -> [NPCShip] {
         var ships: [NPCShip] = []
         // Outer sector: Vael dominance — almost no humans
         if system.name == "Voidreach" {
@@ -1122,13 +1122,13 @@ enum GalaxyBuilder {
                 let angle = Float.random(in: 0...(2 * .pi))
                 let dist = Float.random(in: 500...(system.bounds * 0.8))
                 let pos = SIMD2(cos(angle), sin(angle)) * dist
-                ships.append(makeNPC(faction: .alien, at: pos))
+                ships.append(makeNPC(faction: .alien, at: pos, threatTier: threatTier))
             }
             // A few near stations
             for st in system.stations {
                 for k in 0..<2 {
                     let a = Float(k) * 1.8
-                    ships.append(makeNPC(faction: .alien, at: st.position + angleToVector(a) * 280))
+                    ships.append(makeNPC(faction: .alien, at: st.position + angleToVector(a) * 280, threatTier: threatTier))
                 }
             }
             return ships
@@ -1161,7 +1161,7 @@ enum GalaxyBuilder {
                     pos += normalizeSafe(pos - st.position) * 250
                 }
             }
-            var ship = makeNPC(faction: faction, at: pos)
+            var ship = makeNPC(faction: faction, at: pos, threatTier: threatTier)
             if ship.isCargo, Float.random(in: 0...1) < 0.45 {
                 placeOnFreelane(&ship, in: system)
             }
@@ -1173,7 +1173,7 @@ enum GalaxyBuilder {
             for _ in 0..<pack {
                 let angle = Float.random(in: 0...(2 * .pi))
                 let dist = Float.random(in: 1200...(system.bounds * 0.9))
-                ships.append(makeNPC(faction: .alien, at: SIMD2(cos(angle), sin(angle)) * dist))
+                ships.append(makeNPC(faction: .alien, at: SIMD2(cos(angle), sin(angle)) * dist, threatTier: threatTier))
             }
         }
         // Guarantee freighters on freelanes for visible traffic
@@ -1182,10 +1182,10 @@ enum GalaxyBuilder {
             var ship: NPCShip
             if let st = system.stations.randomElement() {
                 let offset = angleToVector(Float.random(in: 0...(2 * .pi))) * Float.random(in: 180...450)
-                ship = makeNPC(faction: .trader, at: st.position + offset)
+                ship = makeNPC(faction: .trader, at: st.position + offset, threatTier: threatTier)
             } else {
                 let a = Float.random(in: 0...(2 * .pi))
-                ship = makeNPC(faction: .trader, at: SIMD2(cos(a), sin(a)) * 600)
+                ship = makeNPC(faction: .trader, at: SIMD2(cos(a), sin(a)) * 600, threatTier: threatTier)
             }
             placeOnFreelane(&ship, in: system)
             ships.append(ship)
@@ -1196,11 +1196,11 @@ enum GalaxyBuilder {
             for k in 0..<garrison {
                 let a = Float(k) * (2 * .pi / Float(garrison)) + Float.random(in: -0.2...0.2)
                 let dist = Float.random(in: 220...520)
-                ships.append(makeNPC(faction: .pirate, at: st.position + angleToVector(a) * dist))
+                ships.append(makeNPC(faction: .pirate, at: st.position + angleToVector(a) * dist, threatTier: threatTier))
             }
             // Occasional capital sitting on the den
             if Float.random(in: 0...1) < 0.35 {
-                ships.append(makePirateCapital(at: st.position + angleToVector(Float.random(in: 0...(2 * .pi))) * 380))
+                ships.append(makePirateCapital(at: st.position + angleToVector(Float.random(in: 0...(2 * .pi))) * 380, threatTier: threatTier))
             }
         }
         return ships
@@ -1240,12 +1240,13 @@ enum GalaxyBuilder {
         ship.velocity = normalizeSafe(to - from) * ship.freelaneCruiseSpeed
     }
 
-    static func makeNPC(faction: Faction, at pos: SIMD2<Float>) -> NPCShip {
+    static func makeNPC(faction: Faction, at pos: SIMD2<Float>, threatTier: Int = 0) -> NPCShip {
+        var ship: NPCShip
         switch faction {
         case .pirate:
             let roll = Float.random(in: 0...1)
             if roll < 0.18 {
-                return combatShip(
+                ship = combatShip(
                     at: pos,
                     hull: Float.random(in: 90...120), maxHull: 120,
                     shield: Float.random(in: 30...50), maxShield: 50,
@@ -1255,9 +1256,8 @@ enum GalaxyBuilder {
                     credits: Int.random(in: 180...380), scrap: Int.random(in: 3...7),
                     missiles: Int.random(in: 6...10)
                 )
-            }
-            if roll < 0.45 {
-                return combatShip(
+            } else if roll < 0.45 {
+                ship = combatShip(
                     at: pos,
                     hull: Float.random(in: 70...100), maxHull: 100,
                     shield: Float.random(in: 35...55), maxShield: 55,
@@ -1267,7 +1267,7 @@ enum GalaxyBuilder {
                     credits: Int.random(in: 140...320), scrap: Int.random(in: 2...6),
                     missiles: Int.random(in: 3...5)
                 )
-            }
+            } else {
             var raider = combatShip(
                 at: pos,
                 hull: Float.random(in: 40...70), maxHull: 70,
@@ -1280,61 +1280,63 @@ enum GalaxyBuilder {
             )
             raider.isWanted = true
             raider.manifest = [.weapons: Int.random(in: 1...4), .scrap: Int.random(in: 2...6)]
-            return raider
+            ship = raider
+            }
 
         case .trader:
-            return makeCargoShip(at: pos)
+            ship = makeCargoShip(at: pos)
 
         case .police:
             let roll = Float.random(in: 0...1)
             if roll < 0.25 {
-                return combatShip(
+                ship = combatShip(
                     at: pos, hull: 130, maxHull: 130, shield: 85, maxShield: 85,
                     faction: .police, hullType: .policeEnforcer,
                     name: ["Enforcer", "Riot Cruiser", "Badge Heavy", "Law Hammer"].randomElement()!,
                     speed: 175, damage: 18, radius: 19,
                     credits: 80, scrap: 2, missiles: Int.random(in: 3...6)
                 )
-            }
-            if roll < 0.55 {
-                return combatShip(
+            } else if roll < 0.55 {
+                ship = combatShip(
                     at: pos, hull: 70, maxHull: 70, shield: 50, maxShield: 50,
                     faction: .police, hullType: .interceptor,
                     name: ["Interceptor", "Needle", "Pursuit"].randomElement()!,
                     speed: 250, damage: 14, radius: 14,
                     credits: 45, scrap: 1, missiles: Int.random(in: 2...4)
                 )
-            }
-            return combatShip(
+            } else {
+            ship = combatShip(
                 at: pos, hull: 90, maxHull: 90, shield: 60, maxShield: 60,
                 faction: .police, hullType: .patrol,
                 name: ["Patrol Cruiser", "Watchdog", "Lane Cop"].randomElement()!,
                 speed: 200, damage: 12, radius: 17,
                 credits: 50, scrap: 1, missiles: Int.random(in: 1...3)
             )
+            }
 
         case .militia:
             if Float.random(in: 0...1) < 0.35 {
-                return combatShip(
+                ship = combatShip(
                     at: pos, hull: 120, maxHull: 120, shield: 70, maxShield: 70,
                     faction: .militia, hullType: .militiaFrigate,
                     name: ["Militia Frigate", "Frontier Guard", "Kestrel Wing"].randomElement()!,
                     speed: 165, damage: 15, radius: 18,
                     credits: 70, scrap: 2, missiles: Int.random(in: 2...5)
                 )
-            }
-            return combatShip(
+            } else {
+            ship = combatShip(
                 at: pos, hull: 80, maxHull: 80, shield: 50, maxShield: 50,
                 faction: .militia, hullType: .militiaCutter,
                 name: ["Militia Cutter", "Border Skiff", "Patrol Boat"].randomElement()!,
                 speed: 190, damage: 10, radius: 15,
                 credits: 40, scrap: 1, missiles: Int.random(in: 1...3)
             )
+            }
 
         case .alien:
             let roll = Float.random(in: 0...1)
             if roll < 0.28 {
-                return combatShip(
+                ship = combatShip(
                     at: pos,
                     hull: Float.random(in: 110...150), maxHull: 150,
                     shield: Float.random(in: 70...100), maxShield: 100,
@@ -1344,9 +1346,8 @@ enum GalaxyBuilder {
                     credits: Int.random(in: 280...520), scrap: Int.random(in: 4...9),
                     missiles: Int.random(in: 4...7)
                 )
-            }
-            if roll < 0.55 {
-                return combatShip(
+            } else if roll < 0.55 {
+                ship = combatShip(
                     at: pos,
                     hull: Float.random(in: 75...105), maxHull: 105,
                     shield: Float.random(in: 55...80), maxShield: 80,
@@ -1356,8 +1357,8 @@ enum GalaxyBuilder {
                     credits: Int.random(in: 200...400), scrap: Int.random(in: 3...7),
                     missiles: Int.random(in: 3...5)
                 )
-            }
-            return combatShip(
+            } else {
+            ship = combatShip(
                 at: pos,
                 hull: Float.random(in: 55...85), maxHull: 85,
                 shield: Float.random(in: 45...70), maxShield: 70,
@@ -1367,7 +1368,10 @@ enum GalaxyBuilder {
                 credits: Int.random(in: 160...340), scrap: Int.random(in: 2...6),
                 missiles: Int.random(in: 2...4)
             )
+            }
         }
+        applyThreatFit(&ship, tier: threatTier)
+        return ship
     }
 
     /// Combat and law hulls share the same idle fields. Hull and shield can spawn below their maximum.
@@ -1483,7 +1487,7 @@ enum GalaxyBuilder {
         }
     }
 
-    static func makeWingman(at pos: SIMD2<Float>, role: WingmanRole = .gunner, paint: ShipPaint = .militiaOlive) -> NPCShip {
+    static func makeWingman(at pos: SIMD2<Float>, role: WingmanRole = .gunner, paint: ShipPaint = .militiaOlive, threatTier: Int = 0) -> NPCShip {
         var ship: NPCShip
         switch role {
         case .gunner:
@@ -1510,15 +1514,16 @@ enum GalaxyBuilder {
         }
         ship.wingmanRole = role
         ship.wingmanPaint = paint
+        applyThreatFit(&ship, tier: threatTier)
         return ship
     }
 
-    static func makePirateCapital(at pos: SIMD2<Float>, name: String? = nil) -> NPCShip {
+    static func makePirateCapital(at pos: SIMD2<Float>, name: String? = nil, threatTier: Int = 0) -> NPCShip {
         let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolved = (trimmed?.isEmpty == false)
             ? trimmed!
             : ["Dread Hulk", "Black Sovereign", "Raid Carrier", "Void Tyrant"].randomElement()!
-        return combatShip(
+        var ship = combatShip(
             at: pos, hull: 420, maxHull: 420, shield: 180, maxShield: 180,
             faction: .pirate, hullType: .pirateGunship,
             name: resolved,
@@ -1527,6 +1532,60 @@ enum GalaxyBuilder {
             missiles: Int.random(in: 6...10),
             capital: true
         )
+        applyThreatFit(&ship, tier: threatTier)
+        return ship
+    }
+
+    /// Scale a fresh hull up to the pilot's threat tier. Traders stay as authored.
+    static func applyThreatFit(_ ship: inout NPCShip, tier: Int) {
+        let clamped = max(0, tier)
+        let fit = ContractRules.factionFit(
+            faction: ship.faction, capital: ship.isCapital, wingman: ship.isWingman, tier: clamped
+        )
+        ship.appliedThreatTier = clamped
+        guard fit != .stock else { return }
+        ship.hull *= fit.hullScale
+        ship.maxHull *= fit.hullScale
+        ship.shield *= fit.shieldScale
+        ship.maxShield *= fit.shieldScale
+        ship.speed *= fit.speedScale
+        ship.threatDamageScale = fit.damageScale
+        ship.extraDamageScale = fit.extraDamageScale
+        ship.fittedGuns = fit.guns
+        ship.fittedUtilities = fit.utilities
+        ship.shieldRegenScale = fit.shieldRegenScale
+        if fit.missileBonus > 0 {
+            ship.missileAmmo = min(14, ship.missileAmmo + fit.missileBonus)
+        }
+    }
+
+    /// A hired wingman climbs when the pilot jumps in a stronger ship. Hull damage keeps its ratio.
+    static func refitWingman(_ ship: inout NPCShip, threatTier: Int) {
+        guard ship.isWingman else { return }
+        let next = max(0, threatTier)
+        guard next != ship.appliedThreatTier else { return }
+        let from = ContractRules.factionFit(
+            faction: ship.faction, capital: false, wingman: true, tier: ship.appliedThreatTier
+        )
+        let to = ContractRules.factionFit(
+            faction: ship.faction, capital: false, wingman: true, tier: next
+        )
+        func ratio(_ new: Float, _ old: Float) -> Float { new / max(0.01, old) }
+        ship.hull *= ratio(to.hullScale, from.hullScale)
+        ship.maxHull *= ratio(to.hullScale, from.hullScale)
+        ship.shield *= ratio(to.shieldScale, from.shieldScale)
+        ship.maxShield *= ratio(to.shieldScale, from.shieldScale)
+        ship.speed *= ratio(to.speedScale, from.speedScale)
+        ship.threatDamageScale = to.damageScale
+        ship.extraDamageScale = to.extraDamageScale
+        ship.fittedGuns = to.guns
+        ship.fittedUtilities = to.utilities
+        ship.shieldRegenScale = to.shieldRegenScale
+        let added = max(0, to.missileBonus - from.missileBonus)
+        if added > 0 {
+            ship.missileAmmo = min(14, ship.missileAmmo + added)
+        }
+        ship.appliedThreatTier = next
     }
 
     static func generateMissions(station: Station, system: String) -> [Mission] {

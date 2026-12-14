@@ -1390,8 +1390,9 @@ enum Renderer {
 
         // Combat target panel (top-right)
         if let tid = engine.targetID, let t = engine.npcs.first(where: { $0.id == tid }) {
+            let blurb = t.scannedByPlayer ? t.fitBlurb : nil
             let tall = t.scannedByPlayer || engine.scanProgress > 0.05
-            let tpH: CGFloat = tall ? 118 : 90
+            let tpH: CGFloat = tall ? (blurb == nil ? 118 : 132) : 90
             let tp = CGRect(x: bounds.width - 220 - margin, y: bounds.height - tpH - margin, width: 220, height: tpH)
             drawPanel(ctx: ctx, rect: tp)
             drawText("TARGET", at: CGPoint(x: tp.minX + 12, y: tp.maxY - 18),
@@ -1412,6 +1413,10 @@ enum Renderer {
                 drawText(cargoBits.isEmpty ? "Manifest: empty" : cargoBits,
                          at: CGPoint(x: tp.minX + 12, y: tp.maxY - 80),
                          font: .systemFont(ofSize: 10), color: Theme.textSecondary)
+                if let blurb {
+                    drawText(blurb, at: CGPoint(x: tp.minX + 12, y: tp.maxY - 94),
+                             font: .systemFont(ofSize: 10, weight: .medium), color: Theme.gold)
+                }
             } else if engine.scanProgress > 0.02 {
                 drawLabeledBar(ctx: ctx, x: tp.minX + 12, y: tp.maxY - 72, width: 196, label: "SCAN",
                                frac: CGFloat(engine.scanProgress), color: Theme.accent, text: "")
@@ -3306,7 +3311,7 @@ enum Renderer {
 
         drawText("STARLANE", at: CGPoint(x: cx, y: bounds.height * 0.72),
                  font: .systemFont(ofSize: 52, weight: .heavy), color: Theme.accent, align: .center)
-        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.50"
+        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.51"
         drawText("v\(ver)  ·  Freelance the frontier. Trade. Fight. Survive.",
                  at: CGPoint(x: cx, y: bounds.height * 0.72 - 36),
                  font: .systemFont(ofSize: 14), color: Theme.textSecondary, align: .center)

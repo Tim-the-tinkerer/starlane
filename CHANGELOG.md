@@ -6,6 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ---
 
+## [1.0.51] — 2026-12-13
+
+### Changed
+- **Hostile kits.** Pirates, police, militia, and the Vael fit more guns, shields, and utilities as the pilot buys Mk amplifiers and hangar bays. Pirates lean on guns and speed, police on heavy guns and shields, militia between them, and the Vael the hottest fits. A stock ship still meets stock opponents. Freighters stay lightly armed. A hired wingman stays a step behind and climbs on the next jump.
+
+---
+
 ## [1.0.50] — 2026-12-06
 
 ### Changed

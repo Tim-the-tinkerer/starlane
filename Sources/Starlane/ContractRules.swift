@@ -640,6 +640,202 @@ enum ContractRules {
         return min(max(0, sel - visible + 1), maxFirst)
     }
 
+    /// Guns, shields, and utilities a faction fields against the pilot's current ship.
+    /// Tier 0 is the stock hull. Traders never leave that. A wingman is one step milder.
+    struct FactionFit: Equatable {
+        var guns: [String]
+        var utilities: [String]
+        var hullScale: Float
+        var shieldScale: Float
+        var speedScale: Float
+        var damageScale: Float
+        /// Fraction of a catalog gun's damage, fired with the hull's own volley. 0 keeps the classic shot only.
+        var extraDamageScale: Float
+        var shieldRegenScale: Float
+        var missileBonus: Int
+
+        static let stock = FactionFit(
+            guns: [], utilities: [],
+            hullScale: 1, shieldScale: 1, speedScale: 1,
+            damageScale: 1, extraDamageScale: 0,
+            shieldRegenScale: 1, missileBonus: 0
+        )
+    }
+
+    /// How far hostile kits have climbed. Stock Mk 1 and one bay of each kind is 0.
+    /// Full Mk 5 with one bay is not the ceiling. Four primary guns plus full amplifiers is 4.
+    static func threatTier(
+        weapon: Int, shield: Int, engine: Int, energy: Int,
+        primaryBays: Int, secondaryBays: Int, utilityBays: Int
+    ) -> Int {
+        func level(_ n: Int) -> Int { min(5, max(1, n)) }
+        func bays(_ n: Int) -> Int { min(4, max(1, n)) }
+        let mkSum = (level(weapon) - 1) + (level(shield) - 1) + (level(engine) - 1) + (level(energy) - 1)
+        let extraPrimaries = bays(primaryBays) - 1
+        let extraOther = (bays(secondaryBays) - 1) + (bays(utilityBays) - 1)
+        let points = mkSum * 2 + extraPrimaries * 8 + extraOther * 2
+        if points < 8 { return 0 }
+        if points < 20 { return 1 }
+        if points < 34 { return 2 }
+        if points < 48 { return 3 }
+        return 4
+    }
+
+    /// Faction kit for a freshly spawned hull. Does not read the player or the save.
+    static func factionFit(faction: Faction, capital: Bool, wingman: Bool, tier: Int) -> FactionFit {
+        let clamped = min(4, max(0, tier))
+        if wingman { return wingmanFit(clamped) }
+        if faction == .trader { return .stock }
+        if capital { return capitalFit(clamped) }
+        if clamped == 0 { return .stock }
+        return finalize(rawKit(faction: faction, tier: clamped), missileBonus: clamped)
+    }
+
+    private struct RawKit {
+        var guns: [String]
+        var utilities: [String]
+        var hull: Float
+        var shield: Float
+        var speed: Float
+        var damage: Float
+        var extra: Float
+    }
+
+    /// Afterburner is a top-speed bump. Nanites raise shield regen. Plating adds hull. No scanner range.
+    private static func finalize(_ raw: RawKit, missileBonus: Int) -> FactionFit {
+        var hull = raw.hull
+        var speed = raw.speed
+        var regen: Float = 1
+        if raw.utilities.contains("util_armor") { hull *= 1.08 }
+        if raw.utilities.contains("util_afterburner") { speed *= 1.04 }
+        if raw.utilities.contains("util_drone") { regen = 1.12 }
+        return FactionFit(
+            guns: raw.guns,
+            utilities: raw.utilities,
+            hullScale: hull,
+            shieldScale: raw.shield,
+            speedScale: speed,
+            damageScale: raw.damage,
+            extraDamageScale: raw.guns.isEmpty ? 0 : raw.extra,
+            shieldRegenScale: regen,
+            missileBonus: missileBonus
+        )
+    }
+
+    private static func rawKit(faction: Faction, tier: Int) -> RawKit {
+        let step = min(4, max(1, tier))
+        switch faction {
+        case .pirate:
+            let guns = [
+                ["wpn_laser"],
+                ["wpn_laser", "wpn_cannon"],
+                ["wpn_laser", "wpn_cannon", "wpn_plasma"],
+                ["wpn_cannon", "wpn_plasma", "wpn_rail"],
+            ][step - 1]
+            let utils = step >= 3
+                ? ["util_afterburner", "util_drone"]
+                : ["util_afterburner"]
+            return RawKit(
+                guns: guns, utilities: utils,
+                hull: [1.40, 1.90, 2.50, 3.20][step - 1],
+                shield: [1.25, 1.55, 1.95, 2.40][step - 1],
+                speed: [1.04, 1.08, 1.12, 1.16][step - 1],
+                damage: [1.05, 1.10, 1.18, 1.26][step - 1],
+                extra: 0.30
+            )
+        case .police:
+            let guns = [
+                ["wpn_cannon"],
+                ["wpn_rail"],
+                ["wpn_rail", "wpn_cannon"],
+                ["wpn_rail", "wpn_cannon"],
+            ][step - 1]
+            let utils = step >= 3
+                ? ["util_drone", "util_armor"]
+                : ["util_drone"]
+            return RawKit(
+                guns: guns, utilities: utils,
+                hull: [1.45, 2.00, 2.70, 3.45][step - 1],
+                shield: [1.60, 2.30, 3.20, 4.20][step - 1],
+                speed: [1.00, 1.02, 1.03, 1.04][step - 1],
+                damage: [1.06, 1.12, 1.20, 1.30][step - 1],
+                extra: 0.34
+            )
+        case .militia:
+            let guns = [
+                ["wpn_laser"],
+                ["wpn_cannon", "wpn_laser"],
+                ["wpn_cannon", "wpn_laser"],
+                ["wpn_rail", "wpn_cannon"],
+            ][step - 1]
+            let utils = step == 1
+                ? ["util_armor"]
+                : ["util_armor", "util_drone"]
+            return RawKit(
+                guns: guns, utilities: utils,
+                hull: [1.42, 1.95, 2.60, 3.30][step - 1],
+                shield: [1.42, 1.95, 2.60, 3.35][step - 1],
+                speed: [1.02, 1.04, 1.06, 1.08][step - 1],
+                damage: [1.05, 1.12, 1.18, 1.26][step - 1],
+                extra: 0.30
+            )
+        case .alien:
+            let guns = [
+                ["wpn_plasma"],
+                ["wpn_plasma", "wpn_beam"],
+                ["wpn_plasma", "wpn_beam", "wpn_laser"],
+                ["wpn_beam", "wpn_plasma", "wpn_rail"],
+            ][step - 1]
+            var utils = ["util_afterburner"]
+            if step >= 2 { utils.append("util_drone") }
+            if step >= 4 { utils.append("util_armor") }
+            return RawKit(
+                guns: guns, utilities: utils,
+                hull: [1.50, 2.15, 2.90, 3.70][step - 1],
+                shield: [1.48, 2.10, 2.85, 3.65][step - 1],
+                speed: [1.05, 1.10, 1.14, 1.18][step - 1],
+                damage: [1.08, 1.16, 1.26, 1.38][step - 1],
+                extra: 0.28
+            )
+        case .trader:
+            return RawKit(guns: [], utilities: [], hull: 1, shield: 1, speed: 1, damage: 1, extra: 0)
+        }
+    }
+
+    /// One step under the hostile tier, and a lighter plate than the militia kit it borrows.
+    private static func wingmanFit(_ playerTier: Int) -> FactionFit {
+        let milder = max(0, playerTier - 1)
+        if milder == 0 { return .stock }
+        var fit = finalize(rawKit(faction: .militia, tier: milder), missileBonus: min(2, milder))
+        if fit.guns.count > 1 { fit.guns.removeLast() }
+        if fit.guns.isEmpty { fit.extraDamageScale = 0 }
+        fit.hullScale = 1 + (fit.hullScale - 1) * 0.72
+        fit.shieldScale = 1 + (fit.shieldScale - 1) * 0.72
+        fit.damageScale = 1 + (fit.damageScale - 1) * 0.65
+        fit.extraDamageScale *= 0.65
+        fit.speedScale = 1 + (fit.speedScale - 1) * 0.85
+        return fit
+    }
+
+    /// Capitals keep the heavy volley. Extra mounts stay few, and the plate is thicker than a raider.
+    private static func capitalFit(_ tier: Int) -> FactionFit {
+        if tier == 0 { return .stock }
+        var raw = rawKit(faction: .pirate, tier: tier)
+        raw.utilities.removeAll { $0 == "util_afterburner" }
+        if !raw.utilities.contains("util_armor") { raw.utilities.append("util_armor") }
+        if tier >= 4 {
+            raw.guns = ["wpn_plasma", "wpn_cannon"]
+        } else if tier >= 2 {
+            raw.guns = ["wpn_plasma"]
+        } else {
+            raw.guns = []
+        }
+        raw.extra *= 0.75
+        raw.hull *= 1.15
+        raw.shield *= 1.20
+        return finalize(raw, missileBonus: min(4, tier))
+    }
+
     static func runSelfTest() -> Int {
         var failed = 0
         func check(_ name: String, _ ok: Bool) {
@@ -1415,6 +1611,115 @@ enum ContractRules {
                 && oldDesign?.extraUtilities.isEmpty == true
                 && oldDesign?.loadout[.weapon] == "wpn_cannon"
                 && oldDesign?.primaryModules(hardpointCount: 1) == ["wpn_cannon"]
+        )
+
+        check(
+            "a stock ship meets stock opponents",
+            threatTier(weapon: 1, shield: 1, engine: 1, energy: 1, primaryBays: 1, secondaryBays: 1, utilityBays: 1) == 0
+        )
+        check(
+            "mid amplifiers and a couple of bays are tier 2",
+            threatTier(weapon: 3, shield: 3, engine: 3, energy: 3, primaryBays: 2, secondaryBays: 2, utilityBays: 1) == 2
+        )
+        check(
+            "max amplifiers and full bays are tier 4",
+            threatTier(weapon: 5, shield: 5, engine: 5, energy: 5, primaryBays: 4, secondaryBays: 4, utilityBays: 4) == 4
+        )
+        check(
+            "four guns without amplifiers are a real step up",
+            threatTier(weapon: 1, shield: 1, engine: 1, energy: 1, primaryBays: 4, secondaryBays: 1, utilityBays: 1) == 2
+        )
+        check(
+            "full amplifiers and one bay are not the ceiling",
+            threatTier(weapon: 5, shield: 5, engine: 5, energy: 5, primaryBays: 1, secondaryBays: 1, utilityBays: 1) == 2
+        )
+        check(
+            "out of range levels still resolve",
+            threatTier(weapon: 0, shield: 0, engine: 0, energy: 0, primaryBays: 0, secondaryBays: 0, utilityBays: 0) == 0
+                && threatTier(weapon: 9, shield: 9, engine: 9, energy: 9, primaryBays: 9, secondaryBays: 9, utilityBays: 9) == 4
+        )
+
+        let factions: [Faction] = [.pirate, .police, .militia, .alien]
+        let allowedGuns: Set<String> = ["wpn_laser", "wpn_cannon", "wpn_plasma", "wpn_rail", "wpn_beam"]
+        let allowedUtils: Set<String> = ["util_afterburner", "util_drone", "util_armor"]
+        var kitsLegal = true
+        for faction in factions {
+            for tier in 0...4 {
+                let fit = factionFit(faction: faction, capital: false, wingman: false, tier: tier)
+                if !fit.guns.allSatisfy({ allowedGuns.contains($0) && (PartsCatalog.part(id: $0)?.damage ?? 0) > 0 }) {
+                    kitsLegal = false
+                }
+                if !fit.utilities.allSatisfy(allowedUtils.contains) || fit.utilities.contains("util_scanner") {
+                    kitsLegal = false
+                }
+                if fit.shieldRegenScale != 1 && abs(fit.shieldRegenScale - 1.12) > 0.001 { kitsLegal = false }
+                if fit.utilities.contains("util_drone") != (abs(fit.shieldRegenScale - 1.12) < 0.001) {
+                    kitsLegal = false
+                }
+                if fit.extraDamageScale < 0 || fit.extraDamageScale > 0.4 { kitsLegal = false }
+                if fit.guns.isEmpty != (fit.extraDamageScale == 0) { kitsLegal = false }
+                if tier == 0, fit != .stock { kitsLegal = false }
+            }
+            let trader = factionFit(faction: .trader, capital: false, wingman: false, tier: 4)
+            if trader != .stock { kitsLegal = false }
+        }
+        check("faction guns are real catalog parts with no scanner or hull-repair kit", kitsLegal)
+
+        let pirate0 = factionFit(faction: .pirate, capital: false, wingman: false, tier: 0)
+        let pirate2 = factionFit(faction: .pirate, capital: false, wingman: false, tier: 2)
+        let pirate4 = factionFit(faction: .pirate, capital: false, wingman: false, tier: 4)
+        let police2 = factionFit(faction: .police, capital: false, wingman: false, tier: 2)
+        let police4 = factionFit(faction: .police, capital: false, wingman: false, tier: 4)
+        let vael0 = factionFit(faction: .alien, capital: false, wingman: false, tier: 0)
+        let vael4 = factionFit(faction: .alien, capital: false, wingman: false, tier: 4)
+        let wing0 = factionFit(faction: .militia, capital: false, wingman: true, tier: 0)
+        let wing1 = factionFit(faction: .militia, capital: false, wingman: true, tier: 1)
+        let wing4 = factionFit(faction: .militia, capital: false, wingman: true, tier: 4)
+        let capital0 = factionFit(faction: .pirate, capital: true, wingman: false, tier: 0)
+        let capital4 = factionFit(faction: .pirate, capital: true, wingman: false, tier: 4)
+        check(
+            "pirate tier 4 fields more guns than a stock pirate",
+            pirate0.guns.isEmpty && pirate4.guns.count > pirate0.guns.count
+        )
+        check(
+            "police shields outclass pirate shields at the same tier",
+            police2.shieldScale > pirate2.shieldScale && police4.shieldScale > pirate4.shieldScale
+        )
+        check(
+            "pirates field more guns and more speed than police",
+            pirate4.guns.count > police4.guns.count && pirate4.speedScale > police4.speedScale
+        )
+        check(
+            "vael tier 4 is hotter than a stock vael",
+            vael4.guns.count > vael0.guns.count
+                && vael4.damageScale > vael0.damageScale + 0.3
+                && vael4.hullScale > vael0.hullScale
+                && vael4.guns.contains("wpn_beam")
+        )
+        check(
+            "traders stay a single unupgraded hull at every tier",
+            (0...4).allSatisfy { factionFit(faction: .trader, capital: false, wingman: false, tier: $0) == .stock }
+        )
+        check(
+            "a wingman stays a step behind hostiles and still carries missiles",
+            wing0 == .stock && wing1 == .stock
+                && wing4.guns.count < pirate4.guns.count
+                && wing4.shieldScale < police4.shieldScale
+                && wing4.missileBonus > 0
+        )
+        check(
+            "a capital stays stock at tier 0 and thicker than a raider later",
+            capital0 == .stock
+                && capital4.hullScale > pirate4.hullScale
+                && capital4.guns.count < pirate4.guns.count
+                && !capital4.utilities.contains("util_afterburner")
+        )
+        check(
+            "afterburner is a speed bonus and nanites only raise shield regen",
+            pirate4.utilities.contains("util_afterburner")
+                && pirate4.speedScale > 1.16
+                && pirate4.utilities.contains("util_drone")
+                && abs(pirate4.shieldRegenScale - 1.12) < 0.001
         )
 
         if failed == 0 {

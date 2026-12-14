@@ -315,7 +315,7 @@ final class GameEngine {
         wingmanRolePreview = .gunner
         fallenWingmen = []
         spaceMines = []
-        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10)
+        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10, threatTier: playerThreatTier)
         projectiles = []
         particles = []
         loot = []
@@ -653,7 +653,7 @@ final class GameEngine {
                 target: activeMissions[i].target
             )
         }
-        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10)
+        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10, threatTier: playerThreatTier)
         projectiles = []
         particles = []
         loot = []
@@ -776,7 +776,7 @@ final class GameEngine {
             hauler.tradeLaneID = nil
             keep.append(hauler)
         }
-        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10) + keep
+        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10, threatTier: playerThreatTier) + keep
         projectiles = []
         particles = []
         loot = []
@@ -3435,7 +3435,7 @@ final class GameEngine {
             ship.fireCooldown -= dt
             if ship.missileCooldown > 0 { ship.missileCooldown -= dt }
             if ship.shield < ship.maxShield {
-                let regen: Float = ship.isCapital ? 6 : 4
+                let regen: Float = (ship.isCapital ? 6 : 4) * ship.shieldRegenScale
                 ship.shield = min(ship.maxShield, ship.shield + regen * dt)
             }
 
@@ -4050,13 +4050,26 @@ final class GameEngine {
         postNews("\(currentSystemName): freighter hit on the freelanes — patrols inbound.")
     }
 
+    /// Hostile kits climb with Mk amplifiers and extra hangar bays. Stock gear stays tier 0.
+    private var playerThreatTier: Int {
+        ContractRules.threatTier(
+            weapon: player.weaponLevel,
+            shield: player.shieldLevel,
+            engine: player.engineLevel,
+            energy: player.energyLevel,
+            primaryBays: player.primaryHardpointCountClamped,
+            secondaryBays: player.secondaryHardpointCountClamped,
+            utilityBays: player.utilityBayCountClamped
+        )
+    }
+
     private func spawnRaidLawResponse() {
         let count = min(4, 1 + player.wantedLevel)
         for _ in 0..<count {
             let a = Float.random(in: 0...(2 * .pi))
             let pos = player.position + angleToVector(a) * Float.random(in: 420...700)
             let faction: Faction = Bool.random() ? .police : .militia
-            npcs.append(GalaxyBuilder.makeNPC(faction: faction, at: pos))
+            npcs.append(GalaxyBuilder.makeNPC(faction: faction, at: pos, threatTier: playerThreatTier))
         }
     }
 
@@ -4071,7 +4084,7 @@ final class GameEngine {
                 spread = (Float(s) / Float(profile.shots - 1) - 0.5) * profile.spread
             }
             let d = angleToVector(ship.angle + spread)
-            let dmg = ship.damage * profile.damageMult
+            let dmg = ship.damage * profile.damageMult * ship.threatDamageScale
             projectiles.append(Projectile(
                 id: UUID(),
                 position: ship.position + d * profile.muzzle,
@@ -4084,8 +4097,34 @@ final class GameEngine {
                 kind: profile.kind
             ))
         }
+        fireNPCFittedGuns(ship)
         // Occasional guided missile after primary (bombers / heavies more often)
         tryFireNPCMissile(&ship)
+    }
+
+    /// Extra hangar-style mounts on the same volley. Catalog range only — no scanner bonus, no energy gate.
+    private func fireNPCFittedGuns(_ ship: NPCShip) {
+        guard ship.extraDamageScale > 0, !ship.fittedGuns.isEmpty else { return }
+        let count = ship.fittedGuns.count
+        let forward = angleToVector(ship.angle)
+        let side = angleToVector(ship.angle + .pi / 2)
+        for (index, id) in ship.fittedGuns.enumerated() {
+            guard let part = PartsCatalog.part(id: id), part.damage > 0, part.weaponType != .none else { continue }
+            let offset = Float(index) - Float(count - 1) / 2
+            let muzzle = ship.position + forward * 16 + side * offset * 7
+            let speed = Float(part.projectileSpeed > 0 ? part.projectileSpeed : 600)
+            let life = max(0.45, min(1.5, Float(part.range > 0 ? part.range : 600) / max(200, speed)))
+            projectiles.append(Projectile(
+                id: UUID(),
+                position: muzzle,
+                velocity: forward * speed + ship.velocity * 0.2,
+                damage: Float(part.damage) * ship.extraDamageScale,
+                life: life,
+                source: ship.isWingman ? .player : .enemy,
+                ownerID: ship.id,
+                kind: projectileKind(for: part.weaponType)
+            ))
+        }
     }
 
     /// Faction / hull primary weapon feel (shot pattern + projectile kind).
@@ -5053,7 +5092,7 @@ final class GameEngine {
                     faction = .militia
                 }
             }
-            npcs.append(GalaxyBuilder.makeNPC(faction: faction, at: clamped))
+            npcs.append(GalaxyBuilder.makeNPC(faction: faction, at: clamped, threatTier: playerThreatTier))
         }
 
         // Periodic Vael scouting packs on the frontier
@@ -5121,7 +5160,7 @@ final class GameEngine {
             var pos = base + offset
             pos.x = max(-b, min(b, pos.x))
             pos.y = max(-b, min(b, pos.y))
-            var vael = GalaxyBuilder.makeNPC(faction: .alien, at: pos)
+            var vael = GalaxyBuilder.makeNPC(faction: .alien, at: pos, threatTier: playerThreatTier)
             vael.angle = angleToward(pos, player.position)
             npcs.append(vael)
         }
@@ -5148,7 +5187,7 @@ final class GameEngine {
             let side = normalizeSafe(SIMD2(-(to.y - from.y), to.x - from.x))
             let offset = side * Float.random(in: 90...160) * (n == 0 ? 1 : -1)
             let pos = along + offset
-            var pirate = GalaxyBuilder.makeNPC(faction: .pirate, at: pos)
+            var pirate = GalaxyBuilder.makeNPC(faction: .pirate, at: pos, threatTier: playerThreatTier)
             pirate.angle = angleToward(pos, player.position)
             npcs.append(pirate)
         }
@@ -5942,9 +5981,10 @@ final class GameEngine {
         if let wid = wingmanID, var wing = npcs.first(where: { $0.id == wid }) {
             wing.position = player.position + angleToVector(player.angle - 0.9) * 70
             wing.velocity = .zero
+            GalaxyBuilder.refitWingman(&wing, threatTier: playerThreatTier)
             keep.append(wing)
         }
-        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10) + keep
+        npcs = GalaxyBuilder.spawnNPCs(in: currentSystem, count: 10, threatTier: playerThreatTier) + keep
         projectiles = []
         loot = []
         spaceMines = []
@@ -7252,7 +7292,7 @@ final class GameEngine {
         player.wingmanRole = role
         player.wingmanPaint = paint
         let offset = angleToVector(player.angle + 1.0) * 80
-        var wing = GalaxyBuilder.makeWingman(at: player.position + offset, role: role, paint: paint)
+        var wing = GalaxyBuilder.makeWingman(at: player.position + offset, role: role, paint: paint, threatTier: playerThreatTier)
         wing.angle = player.angle
         wingmanID = wing.id
         npcs.append(wing)
@@ -7364,12 +7404,12 @@ final class GameEngine {
             : Float.random(in: 0...(2 * .pi))
         let dist = ContractRules.defenseWaveDistance(defenseRange: st.defenseRange)
         let pos = st.position + angleToVector(angle) * dist
-        let capital = GalaxyBuilder.makePirateCapital(at: pos, name: capitalName)
+        let capital = GalaxyBuilder.makePirateCapital(at: pos, name: capitalName, threatTier: playerThreatTier)
         npcs.append(capital)
         var ids = [capital.id]
         for k in 0..<3 {
             let a = angle + Float(k) * 0.7 - 0.7
-            let raider = GalaxyBuilder.makeNPC(faction: .pirate, at: pos + angleToVector(a) * 140)
+            let raider = GalaxyBuilder.makeNPC(faction: .pirate, at: pos + angleToVector(a) * 140, threatTier: playerThreatTier)
             npcs.append(raider)
             ids.append(raider.id)
         }
@@ -7479,11 +7519,11 @@ final class GameEngine {
         }
         let angle = Float.random(in: 0...(2 * .pi))
         let pos = st.position + angleToVector(angle) * 550
-        let capital = GalaxyBuilder.makePirateCapital(at: pos)
+        let capital = GalaxyBuilder.makePirateCapital(at: pos, threatTier: playerThreatTier)
         npcs.append(capital)
         for k in 0..<3 {
             let a = angle + Float(k) * 0.7
-            npcs.append(GalaxyBuilder.makeNPC(faction: .pirate, at: pos + angleToVector(a) * 120))
+            npcs.append(GalaxyBuilder.makeNPC(faction: .pirate, at: pos + angleToVector(a) * 120, threatTier: playerThreatTier))
         }
         capitalAssaultActive = true
         capitalAssaultStationName = st.name
@@ -8086,7 +8126,7 @@ final class GameEngine {
         for k in 0..<count {
             let a = Float.random(in: 0...(2 * .pi))
             let p = pos + angleToVector(a) * Float.random(in: 280...420)
-            var pirate = GalaxyBuilder.makeNPC(faction: .pirate, at: p)
+            var pirate = GalaxyBuilder.makeNPC(faction: .pirate, at: p, threatTier: playerThreatTier)
             pirate.angle = angleToward(p, pos)
             pirate.name = k == 0 ? "Lane Ambusher" : pirate.name
             npcs.append(pirate)

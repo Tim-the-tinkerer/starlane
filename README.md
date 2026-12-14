@@ -1,6 +1,6 @@
 # Starlane
 
-**Version 1.0.50**
+**Version 1.0.51**
 
 A Freelancer-style space adventure for macOS. Fly a modular ship across stations, freelanes, and open systems. Trade, take contracts, fight, and chart what the lanes leave unmarked.
 
@@ -22,7 +22,7 @@ Saves are three slots plus an autosave when you dock, in `~/Documents/Starlane/`
 
 **Pirate dens** are red on the map: Bloodwake Den (Umbra), Raider’s Scar (Cinder), Mute Corsair (Nyx), Hullbreaker Yard (Drift). Their turrets fire on law and on clean pilots. You can dock when you are dirty enough, when pirate reputation is at least 15, or when you have bought protection. Dens sell cheap weapons and offer dirty jobs.
 
-Pirates, police, militia, and the Vael each fly their own hulls and guns. At maximum wanted, lawful docks turn you away. Umbra, the dens, and black markets still trade.
+Pirates, police, militia, and the Vael each fly their own hulls and guns. As the ship gains Mk amplifiers and extra hangar bays, those factions fit more guns, thicker shields, and their own utilities. Pirates lean on guns and speed, police on heavy guns and shields, militia between them, and the Vael the hottest fits. A stock ship still meets stock opponents. Freighters stay lightly armed. A hired wingman stays a step behind. At maximum wanted, lawful docks turn you away. Umbra, the dens, and black markets still trade.
 
 ## Stations
 
