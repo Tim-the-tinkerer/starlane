@@ -2395,7 +2395,7 @@ final class GameEngine {
         customsActive = true
         customsScannerID = nearest.id
         lawScanProgress = 0
-        flash("Police scan — they're reading your hold. Break range.")
+        flash("Customs scan — they're reading your hold. Break range.")
         messageTimer = 4.6
         radioLine = "Patrol: Cut thrust. Cargo scan."
         radioTimer = 4.5
@@ -3549,8 +3549,9 @@ final class GameEngine {
 
             case .trader:
                 updateCargoAI(&ship, dt: dt, index: i)
-                // Despawn if reached station (dock complete)
+                // Despawn if reached station (dock complete). The escort hauler is not ambient traffic.
                 if !ship.onTradeLane,
+                   ship.id != escortShipID,
                    let st = currentSystem.stations.min(by: {
                        distance($0.position, ship.position) < distance($1.position, ship.position)
                    }),
@@ -4196,8 +4197,8 @@ final class GameEngine {
                 lockPlayer = true
             }
         } else if ship.faction == .police || ship.faction == .militia {
-            // Law: lock nearest pirate in range
-            lockNPC = nearestHostileMissileLock(from: ship.position, excluding: ship.id)
+            // Law: lock nearest pirate in range. Skip a defense-wave capital.
+            lockNPC = nearestHostileMissileLock(from: ship.position, excluding: ship.id, law: true)
         }
 
         // Need a valid lock and roughly facing it
@@ -4434,6 +4435,7 @@ final class GameEngine {
                         continue
                     }
                     for j in npcs.indices.reversed() {
+                        if npcs[j].isWingman { continue }
                         let f = npcs[j].faction
                         guard f == .police || f == .militia else { continue }
                         if distance(p.position, npcs[j].position) < npcs[j].radius + 8 {
@@ -4453,9 +4455,16 @@ final class GameEngine {
                 }
 
             case .enemy:
-                // Hit player (missiles use larger fuse)
+                // Hit player (missiles use larger fuse). A wingman's round, and any
+                // missile locked on another ship, keeps flying instead of clipping the pilot.
                 let playerHitR: Float = p.kind == .missile ? 18 : 16
-                if invuln <= 0, distance(p.position, player.position) < playerHitR {
+                let harmsPlayer = ContractRules.enemyShotHitsPlayer(
+                    missile: p.kind == .missile,
+                    tracksPlayer: p.tracksPlayer,
+                    lockedOnNPC: p.targetID != nil,
+                    ownerIsWingman: projectileOwnerIsWingman(p.ownerID)
+                )
+                if harmsPlayer, invuln <= 0, distance(p.position, player.position) < playerHitR {
                     var fromHostile = false
                     var pirateName: String?
                     if let owner = p.ownerID, let shooter = npcs.first(where: { $0.id == owner }) {
@@ -4512,8 +4521,9 @@ final class GameEngine {
         ship.hull -= dmg
         audio.play(.hit)
 
-        // Disable freighter engines instead of immediate kill at low hull
-        if ship.isCargo, !ship.enginesDisabled, ship.hull > 0, ship.hull <= ship.maxHull * 0.38 {
+        // Disable freighter engines instead of immediate kill at low hull.
+        // A hired scout or tug uses a cargo hull and must keep flying.
+        if ship.isCargo, !ship.isWingman, !ship.enginesDisabled, ship.hull > 0, ship.hull <= ship.maxHull * 0.38 {
             ship.enginesDisabled = true
             ship.velocity *= 0.2
             flash("\(ship.name) engines offline — approach and F to loot cargo pods.")
@@ -4575,7 +4585,8 @@ final class GameEngine {
                     r.adjust(police: 4, militia: 5, pirate: -6)
                     player.rep = r
                     if npcs.contains(where: {
-                        $0.isCargo && !$0.enginesDisabled && distance($0.position, ship.position) < 500
+                        $0.isCargo && !$0.isWingman && !$0.enginesDisabled
+                            && distance($0.position, ship.position) < 500
                     }) {
                         player.log.freightersSaved += 1
                         grantAchievement(.freighterGuardian)
@@ -4669,8 +4680,8 @@ final class GameEngine {
             } else {
                 spawnLoot(at: ship.position, credits: ship.dropCredits / 2, scrap: ship.dropScrap)
             }
-        } else if ship.isCargo {
-            // Remaining pods dump on death (non-player kills)
+        } else if ship.isCargo, !ship.isWingman {
+            // Remaining pods dump on death (non-player kills). A scout or tug is not a freighter.
             dumpCargoPods(from: ship)
         }
 
@@ -4752,13 +4763,24 @@ final class GameEngine {
         ship.position += ship.velocity * dt
     }
 
-    private func nearestHostileMissileLock(from origin: SIMD2<Float>, excluding shipID: UUID) -> NPCShip? {
+    private func nearestHostileMissileLock(from origin: SIMD2<Float>, excluding shipID: UUID, law: Bool = false) -> NPCShip? {
         npcs
             .filter {
-                $0.isHostile && !$0.isWingman && $0.id != shipID
-                    && distance($0.position, origin) <= Self.missileLockRange
+                ContractRules.hostileMissileLockAllowed(
+                    isHostile: $0.isHostile,
+                    isWingman: $0.isWingman,
+                    defenseWave: defenseWaveIDs.contains($0.id),
+                    forLaw: law
+                )
+                && $0.id != shipID
+                && distance($0.position, origin) <= Self.missileLockRange
             }
             .min(by: { distance($0.position, origin) < distance($1.position, origin) })
+    }
+
+    private func projectileOwnerIsWingman(_ ownerID: UUID?) -> Bool {
+        guard let ownerID else { return false }
+        return npcs.contains { $0.id == ownerID && $0.isWingman }
     }
 
     private func stationBoltHitNPC(projectileIndex i: Int, npcIndex j: Int, damage: Float, at pos: SIMD2<Float>) {
@@ -5545,7 +5567,7 @@ final class GameEngine {
         guard let hop = jobHop(for: mission) else { return false }
         navJobTitle = mission.title
         if hop.holdInSystem {
-            if resolveNav() == nil { navWaypoint = nil }
+            navWaypoint = nil
             if announce { flash("Focus: \(mission.title) — work this system.") }
             return true
         }
@@ -7022,8 +7044,9 @@ final class GameEngine {
         for i in projectiles.indices.reversed() {
             let p = projectiles[i]
             guard p.kind == .missile, p.tracksPlayer || (!p.fromPlayer && p.targetID == nil && p.tracksPlayer) else {
-                // Also break any enemy missile near player
-                if p.kind == .missile, !p.fromPlayer, distance(p.position, player.position) < 320 {
+                // Also break any enemy missile near player. A wingman's missile is not one of those.
+                if p.kind == .missile, !p.fromPlayer, !projectileOwnerIsWingman(p.ownerID),
+                   distance(p.position, player.position) < 320 {
                     spawnCMBurst(at: p.position)
                     projectiles.remove(at: i)
                     broken += 1
@@ -7189,9 +7212,12 @@ final class GameEngine {
         player.credits -= down
         player.loanPrincipal = Player.freighterLoanAmount
         player.loanMissedPayments = 0
+        // Keep the career you just left. The freighter starts from its own saved fit.
+        player.rememberCareerLoadout()
         r.ownedShips.insert(.freighter)
         r.shipClass = .freighter
         player.rep = r
+        player.shipDesign = player.designForCareer(.freighter)
         player.applyUpgradeLevels()
         player.hull = player.stats.maxHull
         player.shield = player.stats.maxShield

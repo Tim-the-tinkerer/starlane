@@ -6,6 +6,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ---
 
+## [1.0.52] — 2026-12-15
+
+### Fixed
+- **Wingman fire.** An escort's missiles no longer detonate on you or vanish when you drop chaff. They stay locked on the hostile. A scout or tug no longer drops to a dead stick and asks to be looted. Pirate-den turrets no longer hit the escort.
+- **Patrol missiles.** A missile locked on another ship no longer clips you on the way past. Police and militia missiles no longer lock the capital of your station-defense job.
+- **Customs.** The warning says customs scan whether the ship closing in is police or militia.
+- **Escorts.** The convoy hauler is no longer deleted for flying through a station, which had failed the contract.
+- **Freelane raids.** Focusing a raid in its own system clears the old gate instead of letting autopilot jump away.
+- **Smuggle offers.** A weapons run is capped so it fits in the hidden hold. Seven weapons no longer sit on the board forever.
+- **Freighter loan.** Taking the loan remembers the career you left and fits the freighter's own hangar, instead of filing your old parts under Freighter.
+- **Notices.** Hangar fits and galaxy-map route pins show their result on screen.
+
+---
+
 ## [1.0.51] — 2026-12-13
 
 ### Changed

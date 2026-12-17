@@ -1,0 +1,91 @@
+{
+  "" : {
+    "const-values" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.swiftconstvalues",
+    "dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.d",
+    "diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.dia",
+    "emit-module-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary-emit-module.dia",
+    "pch" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Starlane-primary.swiftdeps"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/AudioManager.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/AudioManager.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/AudioManager.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/AudioManager.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ContractRules.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ContractRules.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ContractRules.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ContractRules.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/Entities.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Entities.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Entities.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Entities.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/GameEngine.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameEngine.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameEngine.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameEngine.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/GameView.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameView.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameView.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameView.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/GameWindowController.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameWindowController.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameWindowController.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/GameWindowController.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/HelpWindowController.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/HelpWindowController.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/HelpWindowController.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/HelpWindowController.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/Renderer.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Renderer.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Renderer.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Renderer.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/SaveGame.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/SaveGame.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/SaveGame.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/SaveGame.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipArt.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipArt.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipArt.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipArt.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipBuilder/PartsCatalog.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/PartsCatalog.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/PartsCatalog.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/PartsCatalog.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipBuilder/ShipDesign.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipDesign.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipDesign.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipDesign.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/ShipBuilder/ShipDrawing.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipDrawing.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipDrawing.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/ShipDrawing.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/StarlaneApp.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/StarlaneApp.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/StarlaneApp.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/StarlaneApp.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/Theme.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Theme.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Theme.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/Theme.o"
+  },
+  "/Users/timbestler/Apps-Games/starlane/Sources/Starlane/World.swift" : {
+    "index-unit-output-path" : "/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/World.o",
+    "llvm-bc" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/World.bc",
+    "object" : "/Users/timbestler/Apps-Games/starlane/.build/out/Intermediates.noindex/Starlane.build/Release/Starlane-p.build/Objects-normal/arm64/World.o"
+  }
+}

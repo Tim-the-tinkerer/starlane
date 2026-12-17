@@ -1,6 +1,6 @@
 # Starlane Help
 
-**Version 1.0.51**
+**Version 1.0.52**
 
 A Freelancer-style space adventure — trade, fight, dock, and freelane across the frontier.
 
@@ -108,14 +108,14 @@ HUD shows `B:MSL n/10` or `B:Seeker Pods` (etc.). If hangar mode has nothing fit
 | **Militia** | Cutter, **Frigate** | Green bolts / rail frigate |
 | **Vael** | Skimmer, Stalker, Warden | Teal plasma / pulse stalkers |
 
-Those hulls keep that gun feel. As your Mk amplifiers and hangar bays go up, the same factions add guns, shields, and utilities. Pirates favor extra guns and speed. Police favor heavier guns and thicker shields. Militia sits between them. Vael run the hottest kits. Freighters stay lightly armed. A hired wingman stays a step behind the hostiles. A scan that finds extra guns lists them on the target panel.
+Those hulls keep that gun feel. As your Mk amplifiers and hangar bays go up, the same factions add guns, shields, and utilities. Pirates favor extra guns and speed. Police favor heavier guns and thicker shields. Militia sits between them. Vael run the hottest kits. Freighters stay lightly armed. A hired wingman stays a step behind the hostiles. Their missiles follow the hostile they locked, and a scout or tug keeps its engines after a hit. Pirate dens do not fire on the escort. A scan that finds extra guns lists them on the target panel.
 
 ## Contracts & scan
 
 - **Job steps** — select a contract on the Missions tab. Available jobs and active contracts each have their own list. The HOW box under both says what the selected job is and how to finish it. The focused job repeats those steps on the HUD.
 - **Cargo run** — buy the goods yourself on Trade. Accepting does not load them. Dock at the named station with them in the hold and press Enter. The counter is cargo aboard, not kills.
 - **⏱ Live cargo** — food/medical timed runs; late = spoil + fail
-- **🔒 Smuggle** — weapons, luxury goods, or electronics in the **hidden hold**. A nearby patrol may scan. Break range and the scan stops. A finished scan seizes those goods and voids that job. A legal cargo run in the main hold is not a customs target.
+- **🔒 Smuggle** — weapons, luxury goods, or electronics in the **hidden hold**. The offer fits that hold. A nearby patrol may scan. The warning says customs scan. Break range and the scan stops. A finished scan seizes those goods and voids that job. A legal cargo run in the main hold is not a customs target.
 - **Bounties** — hold **I** first; unscanned kills do not pay
 - **Freelane raids** — dirty docks / dens; hit freighters on lanes; law responds
 - **Survey probes** — plant beacon at planet/wreck/anomaly (R), dock to report

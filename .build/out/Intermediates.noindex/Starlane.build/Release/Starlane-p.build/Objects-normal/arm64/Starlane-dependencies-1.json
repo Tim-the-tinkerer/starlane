@@ -2,738 +2,738 @@
   {
     "isFramework" : true,
     "moduleName" : "AVFAudio",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AVFAudio.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/AVFAudio.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "AVFoundation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AVFoundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/AVFoundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Accessibility",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Accessibility.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Accessibility.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "AppKit",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AppKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/AppKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "AudioToolbox",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AudioToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/AudioToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "ColorSync",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/ColorSync.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/ColorSync.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Combine",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Combine.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Combine.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreAudio",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreAudio.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreAudio.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreData",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreData.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreData.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreFoundation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreFoundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreFoundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreGraphics",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreGraphics.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreGraphics.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreImage",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreImage.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreImage.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreMIDI",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreMIDI.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreMIDI.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreMedia",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreMedia.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreMedia.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreText",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreText.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreText.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreTransferable",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreTransferable.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreTransferable.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreVideo",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreVideo.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/CoreVideo.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Darwin",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Darwin.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Darwin.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "DataDetection",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/DataDetection.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/DataDetection.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "DeveloperToolsSupport",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/DeveloperToolsSupport.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/DeveloperToolsSupport.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Dispatch",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Dispatch.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Dispatch.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Foundation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Foundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Foundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "IOKit",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/IOKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/IOKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "ImageIO",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/ImageIO.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/ImageIO.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "MediaToolbox",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/MediaToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/MediaToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Metal",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Metal.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Metal.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "OSLog",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/OSLog.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/OSLog.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "ObjectiveC",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/ObjectiveC.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/ObjectiveC.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Observation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Observation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Observation.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "QuartzCore",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/QuartzCore.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/QuartzCore.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Spatial",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Spatial.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Spatial.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Swift",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Swift.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Swift.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "SwiftUICore",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/SwiftUICore.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/SwiftUICore.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Symbols",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Symbols.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Symbols.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Synchronization",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Synchronization.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/Synchronization.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "System",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/System.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/System.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "UniformTypeIdentifiers",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/UniformTypeIdentifiers.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/UniformTypeIdentifiers.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "VideoToolbox",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/VideoToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/VideoToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "XPC",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/XPC.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/XPC.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_Builtin_float",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_Builtin_float.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/_Builtin_float.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_Concurrency",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_Concurrency.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/_Concurrency.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation1",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_DarwinFoundation1.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/_DarwinFoundation1.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation2",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_DarwinFoundation2.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/_DarwinFoundation2.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation3",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_DarwinFoundation3.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/_DarwinFoundation3.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_StringProcessing",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_StringProcessing.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/_StringProcessing.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "os",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/os.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/os.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "simd",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/simd.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.3\/simd.swiftmodule\/arm64e-apple-macos.swiftmodule"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AVFAudio.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-CMYKEWR2OBSPEVPG5RZG9GF7A.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-2LKRDD1LBLJQ3FW5SN68F1VWD.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AVFAudio"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AVFoundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-8GHILU62TVVH6ZZFQ2R8FIIHK.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-65LDNXX5E86TPKQYQ8ZY7VI2T.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AVFoundation"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Accessibility.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-31TYSGZK1W847KQSBPKT7VZ7D.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-1NHIL8YWHECZ6LIFG2YBO9INZ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Accessibility"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AppKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-7J485AZT1G3P32BOHFSCEL5CT.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-2OHDPE0G250MJ5M8WNRYWRR09.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AppKit"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ApplicationServices.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ApplicationServices-1W2O0KGYZXRMNPWFLM7YEBE92.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ApplicationServices-7Z9HV5M57P6SNB97L1JK4A2T8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ApplicationServices"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AudioToolbox.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-1FUB7FCTHVM2MX02TWFCQ5QYL.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-6F8LMSWF951MI3W12E329IVOF.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AudioToolbox"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-CLGD9Q32AC5HG4TBR1AHQTXGH.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-61CYV8E1I7O2BUG3EGLZ0VYM3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CFNetwork"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/cups.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-BYD83UEUEMBMP1M1DPL7PG2WO.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-61MB0KXHIGNCF10AS4W91Y4DJ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CUPS"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Carbon.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Carbon-DO3KUO29ZS4Q9Y4NQEP84VOH9.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Carbon-52JL2TN85N3GL1FU8TG1U79LQ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Carbon"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ColorSync.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-EAO9UZ2L9NEBSEVZFOMZRE6AO.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-5M59CFQ9LG5N2NLSR4G9QRMPB.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ColorSync"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreAudio.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-9CXXFG0HGNLSXV32YNR17ZTJD.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-3SBAHWLNC5ND7CSQZQ56O3U66.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreAudio"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreAudioTypes.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudioTypes-EDIQ0LLAE04QHYGCVOBG63XIU.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudioTypes-8K3Z3U9YTGJDOZO1NA8R53NKD.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreAudioTypes"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-DIB6IXUOR6Z8FU9HVVA0EYBGK.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-3U9O65NPET1LKGMDN1MWX6IS3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreData"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-6GWJDXA3FR9L03GF6V9U0XN8Z.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-2FL8Z6VUWGP0A3YVJN21NCXF2.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreFoundation"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreGraphics.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-5TH7JU5T1NO36QUKVKXOI9LHJ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-DER6LJQNYBEB531K6Z131MBLG.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreGraphics"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreImage.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-859Z757MXMYM0UYKWIZTQEG8N.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-3S9B9H0WI1TI4WCNM7CEYBQ9W.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreImage"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreMIDI.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-6IJCMPJFW1528UVGIHVY1T7QY.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-1AGAVWIFSM0BDWWO2XRNTTXHE.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreMIDI"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreMedia.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-1PAO086CXLFHLC6EY0QNTN7IK.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-E9FZ7NFSBPGQ72B5M43G15R8U.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreMedia"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreServices.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-41MQ77IBC2TMPT742GWUQZZKM.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-DPAAWCQQI7AXLI2D3ZEPARV0P.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreServices"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreText.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-EGJ3IVT9XTNLKZOMP83BIXRID.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-F084GGYYWSU6Q6Z9JRGC224PZ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreText"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreTransferable.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-734JOSQ8MMMIV4NJJCL6KTSN9.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-8KMVUN3VB8XA3NLN41RFH3W46.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreTransferable"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreVideo.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-4J4UQVTTCX4RT9I5IOY8I1WJ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-79381MRD2A2XX33WN81T1U82F.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreVideo"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/Darwin.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-4Q6F2YLG7XTFXOHVYX7BEDNMC.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-4NNJT78B4CIU6H3VJ4XPT5GLI.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Darwin"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/DataDetection.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-EGLG7B1T5ULM1W46ISL4KCC1R.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-D9G20KYP4D8AW4TWJOYRHCAS5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DataDetection"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/DeveloperToolsSupport.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-74F503805FQC2JFPOKG7P66Q6.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-DBVKQ82TX9MC81URM8CBF8P1J.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DeveloperToolsSupport"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/DiskArbitration.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-AXFP603059NH9515NS77MM2OB.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-EOLPCHEBOQ6TW9WPS1HE4E1JQ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DiskArbitration"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/dispatch.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-DDTPUUVA6P8YW6B2DFL20P50A.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-856XCNVJ7LMHS6X936D0B0JRA.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Dispatch"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-81M1XWBYQGDS4W7JNJNW8OAYK.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-EDGP76V7BW4PTIP1WGBGICOBK.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Foundation"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/IOKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-8HIZQ0IZVP1X8CSIQTVW53HOJ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-CJKWA7KSQKHI9VMF116SDL96.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "IOKit"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/IOSurface.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/IOSurface-482W5ZN4ME57RGZU42YWKGUIL.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/IOSurface-WQA9I76RIZXVDZIY8E1489M6.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "IOSurface"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ImageIO.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-45IGHW7LZKOV01ZUVP013OIW9.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-CX4504S0XQRGLMLE4SLNTI02V.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ImageIO"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinBasic.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-CVK4COP7LX1YSI88YRWEVSIU7.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-A4OTPJSD07SMNFJTCKQSSIL3Y.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "MachO"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/MediaToolbox.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-A1NN5TKORWIM7SGLDXRR2C3F.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-3251IVW2HI6SN2EG0H77KEHS8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "MediaToolbox"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Metal.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-CHQFTISY4DB8VB9Y7CRAQ9GKU.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-8QQ0AKFJGQGOYGRMP06IJ6IIG.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Metal"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/OSLog.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-A5VB1E756IK74EP5WYCEZHG52.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-FDDHSLIGG9PD3JEXWS7KT2EJ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "OSLog"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/ObjectiveC.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-9UMQJ45CEF8R2G86IBRWS61C8.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-807A8HX7JX1MLDNOTN9BBBY4S.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ObjectiveC"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/OpenGL.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/OpenGL-271G7L2Q4V7WPOJHXOKG8PMGT.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/OpenGL-10PKHZJPZB1R3HW4VVL46W6O3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "OpenGL"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/QuartzCore.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-DLB9ZR3MH81DO5KFEONIBL6BQ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-7P9FZUGHDJ55P35RVYC0BTPK1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "QuartzCore"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Security-1L5O5ZUYI2CLITKEC585JAVXT.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Security-E99ENIP1HUY1FBP1O69CIZ3EQ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Security"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/Spatial\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-F5LUY73CYC12SB9X9P1FKMDGX.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-DX3HH4IWWNG6G7VPWPVJOQSI9.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Spatial"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-8MNW2K1WU36JDSL23A87S4XQ1.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-EG8811P006W4UST7NPR02K6NU.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftShims"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/SwiftUICore.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-7PSMZFDXPQX7EILOSU3F4QQQ8.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-6POBH6KF71AEDYEGN5DC8R4AZ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftUICore"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Symbols.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-67Y33N3D1LYY6UDJZSCS4LY3C.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-67R9W8YCXTXYL61VM3XRP2YKS.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Symbols"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/UniformTypeIdentifiers.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-4UDJ1WDEEUNDYODJNSHNOR46F.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-E2UQWN94Z3GIYENCHRHZNZXV1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "UniformTypeIdentifiers"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/VideoToolbox.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-5ZOAOPWMC5PMCASLFJUAO8C4N.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-AMR9CMOCGNFDKMQMK8Y5GU7CZ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "VideoToolbox"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/xpc.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-EB5E73LJKALYAJMFWT1H8S4NK.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-7VOQVA1DJEY8CMOQ4S8L1S66F.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "XPC"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation1.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-CS7Z7VFGHFFMZEWY5UD8CY1RU.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-47Z2E98TLLUJ9XVPZ2X0HBU77.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_AvailabilityInternal"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-ALKKHGWA9YORZECBKMYTZC0BQ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-2QA9E65IV3TURHJXIZLJZN9SZ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_float"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_intrinsics-8V12SOQRDHPDN4Q3WQ2D6WLHE.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_intrinsics-QX3S3JQ0ZERM2BFOUN144E0E.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_intrinsics"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-F2PZ8QJS6OS27KZ51LX2C6YTA.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-581ZJ9BRZVTYUE1281V1L693U.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_inttypes"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-9LU3L2M7AEOZH8NQ56QX1VA9W.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-7R94J4V1J2TAPUA4IQR9ANZKH.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_limits"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-7HHJRYJKHYWWZYZ4I2FEQADDM.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-ECFUJJ6N61F4Q28KUORUACOV5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdarg"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdatomic-CG07PNHT94POWPIHYY53K6B3C.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdatomic-7NBGEUNZFZCETEGZ2RSFUTN9F.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdatomic"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-5BA29OIDRE62G950R6X5PJJ0A.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-DHCRQPC2CTOTYS4WY776KJA9U.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdbool"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-27PSXTKML7LHAFDR2N4MBLT2S.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-AWL4327Q7NS37P11JX0KTNF8C.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stddef"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-5E7CZO68W2AIWH42LWU15WWAP.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-BBD3PUSUY4KJRWP32L0ZO502Q.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdint"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_tgmath-12GPB3QHR7YDFQ6HJJSHUSM3Q.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_tgmath-21AFHKC6O9VYI55289VEIW266.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_tgmath"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation1.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-B6WWOADMNLV6W00P5D1FKX77O.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-DBGYL2PQEDY7GNFQEA0JZN3ZY.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation1"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation2.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-8YG32L7NMMH0R3C55YQV3PTX5.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-417KA0MDY8V8J0DV6XYE1JPS2.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation2"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation3.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-BD7NELC7VPF1NPS31J528YVYV.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-3RQ2Y8TPKMYO4C7DOTF0JIHNX.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation3"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-9W4TX0O70S95LD0LE8552YPV5.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-7M7Q3QG1ZIMNQJRZ02WO1IN74.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_SwiftConcurrencyShims"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/launch.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/launch-66ELHC4RNZMKEGDFO01P1OKA8.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/launch-6Y7BJDC1IHIKPTQRJ5D8I0285.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "launch"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/libDER\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-8CG8JAYQLB3HM92I8NY6TCGCN.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-8FHL0PIQCCG19FOL39PXGRYET.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "libDER"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/libkern.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-6WUZJ5BOX9AY2ZF8RC8LL24DD.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-141AM0V6NJU4R9YJEKHN4N2UF.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "libkern"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/os-9EL5W0R8JZ6ROI8Y55BK3A8B0.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/os-5HF4DBGLX547ETIQBN09WV2FS.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-EL5879MR0HNB2PQ6LLAHLT1AF.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-EYHPA7IS9VQ5CLZDISPVI6YLF.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os_object"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-4N3ARKZUHOF4X1U2L7DDQ6N76.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-EZHN57HFCA2SZ87VWRIA5F0B.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os_workgroup"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-A0M1EIA96DEZBE3QI0PQW46XD.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-3SHPMOWNSPZGHEUL71DJ7VHXW.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ptrauth"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-B4OE8SMVUONLYVY9N7T4BJ23H.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-6DJUEA9978J4VGYHPZEQFHS1L.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ptrcheck"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/simd\/module.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/simd-BST1OESOTSSYILBQ1EPZZYPZZ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/simd-HN2GK0XQ68F5QREYRN5LXBKL.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "simd"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/c_standard_library.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-9LONV53RQV2F6PR09MHNI8KIC.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-A30GM4VRJ14RMYFRA1VEHYZV5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "string_h"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation2.modulemap",
-    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-F11OFSP2ZU7B6JHVNXHZC65QQ.pcm",
+    "clangModulePath" : "\/Users\/timbestler\/Apps-Games\/starlane\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-CM51D7MQF3LXCH7HXNLY39MXK.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "sys_types"

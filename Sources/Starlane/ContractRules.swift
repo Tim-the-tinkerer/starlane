@@ -51,6 +51,16 @@ enum ContractRules {
         }
     }
 
+    /// A smuggle offer has to fit in an empty hidden hold. Seven weapons is 14 mass and cannot.
+    static func clampedSmuggleUnits(
+        rolled: Int, unitMass: Float, capacity: Float = 12, low: Int = 3, high: Int = 7
+    ) -> Int {
+        let fit = max(1, Int(capacity / max(unitMass, 0.01)))
+        let hi = max(1, min(high, fit))
+        let lo = min(max(1, low), hi)
+        return min(max(rolled, lo), hi)
+    }
+
     /// First gate on a shortest path. Ignores which gate is physically closest.
     static func nextGate(toward dest: String, from start: String, in systems: [String: StarSystem]) -> JumpGate? {
         if dest == start { return nil }
@@ -834,6 +844,23 @@ enum ContractRules {
         raw.hull *= 1.15
         raw.shield *= 1.20
         return finalize(raw, missileBonus: min(4, tier))
+    }
+
+    /// Enemy-sourced shots hurt the player. A wingman's round does not.
+    /// A missile locked on another ship does not clip the pilot on the way past.
+    /// Pirate missiles track the player and still connect. Pirate and police lasers still do.
+    static func enemyShotHitsPlayer(missile: Bool, tracksPlayer: Bool, lockedOnNPC: Bool, ownerIsWingman: Bool) -> Bool {
+        if ownerIsWingman { return false }
+        if missile, !tracksPlayer, lockedOnNPC { return false }
+        return true
+    }
+
+    /// Who a missile may lock. Law patrols skip the station-defense wave so they cannot
+    /// erase the bound capital. A wingman may still lock that wave.
+    static func hostileMissileLockAllowed(isHostile: Bool, isWingman: Bool, defenseWave: Bool, forLaw: Bool) -> Bool {
+        guard isHostile, !isWingman else { return false }
+        if forLaw, defenseWave { return false }
+        return true
     }
 
     static func runSelfTest() -> Int {
@@ -1720,6 +1747,50 @@ enum ContractRules {
                 && pirate4.speedScale > 1.16
                 && pirate4.utilities.contains("util_drone")
                 && abs(pirate4.shieldRegenScale - 1.12) < 0.001
+        )
+        check(
+            "a pirate missile and a pirate laser still hit the player",
+            enemyShotHitsPlayer(missile: true, tracksPlayer: true, lockedOnNPC: false, ownerIsWingman: false)
+                && enemyShotHitsPlayer(missile: false, tracksPlayer: false, lockedOnNPC: false, ownerIsWingman: false)
+        )
+        check(
+            "a police laser that clips the player still hits",
+            enemyShotHitsPlayer(missile: false, tracksPlayer: false, lockedOnNPC: false, ownerIsWingman: false)
+        )
+        check(
+            "a missile locked on another ship does not clip the player",
+            enemyShotHitsPlayer(missile: true, tracksPlayer: false, lockedOnNPC: true, ownerIsWingman: false) == false
+        )
+        check(
+            "a wingman missile does not hit the player",
+            enemyShotHitsPlayer(missile: true, tracksPlayer: false, lockedOnNPC: true, ownerIsWingman: true) == false
+        )
+        check(
+            "law may not missile-lock a defense-wave capital",
+            hostileMissileLockAllowed(isHostile: true, isWingman: false, defenseWave: true, forLaw: true) == false
+        )
+        check(
+            "law may still missile-lock a normal pirate",
+            hostileMissileLockAllowed(isHostile: true, isWingman: false, defenseWave: false, forLaw: true)
+        )
+        check(
+            "a wingman may missile-lock the defense wave",
+            hostileMissileLockAllowed(isHostile: true, isWingman: false, defenseWave: true, forLaw: false)
+        )
+        check(
+            "a missile lock never picks a wingman or a civilian",
+            hostileMissileLockAllowed(isHostile: true, isWingman: true, defenseWave: false, forLaw: false) == false
+                && hostileMissileLockAllowed(isHostile: false, isWingman: false, defenseWave: false, forLaw: true) == false
+        )
+        check(
+            "seven weapons still fit in the hidden hold",
+            clampedSmuggleUnits(rolled: 7, unitMass: 2) == 6
+                && Float(clampedSmuggleUnits(rolled: 7, unitMass: 2)) * 2 <= 12
+        )
+        check(
+            "luxury and a small weapons run keep their rolled size",
+            clampedSmuggleUnits(rolled: 7, unitMass: 1) == 7
+                && clampedSmuggleUnits(rolled: 3, unitMass: 2) == 3
         )
 
         if failed == 0 {

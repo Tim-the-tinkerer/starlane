@@ -60,7 +60,8 @@ enum Renderer {
         }
 
         if !engine.message.isEmpty,
-           engine.phase == .playing || engine.phase == .docked || engine.phase == .systemMap || engine.phase == .photo {
+           engine.phase == .playing || engine.phase == .docked || engine.phase == .systemMap
+            || engine.phase == .photo || engine.phase == .hangar || engine.phase == .galaxyMap {
             drawMessage(ctx: ctx, bounds: bounds, text: engine.message)
         }
         if !engine.menuFlash.isEmpty {
@@ -3311,7 +3312,7 @@ enum Renderer {
 
         drawText("STARLANE", at: CGPoint(x: cx, y: bounds.height * 0.72),
                  font: .systemFont(ofSize: 52, weight: .heavy), color: Theme.accent, align: .center)
-        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.51"
+        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.52"
         drawText("v\(ver)  ·  Freelance the frontier. Trade. Fight. Survive.",
                  at: CGPoint(x: cx, y: bounds.height * 0.72 - 36),
                  font: .systemFont(ofSize: 14), color: Theme.textSecondary, align: .center)

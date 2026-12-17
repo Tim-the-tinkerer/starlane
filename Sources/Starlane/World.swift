@@ -1640,7 +1640,11 @@ enum GalaxyBuilder {
         // Smuggling / Umbra "no questions" jobs
         if dirtyStation, Float.random(in: 0...1) < 0.85, let destSys = destSystems.randomElement() {
             let contraband: Commodity = [.weapons, .luxury, .electronics].randomElement()!
-            let amt = Int.random(in: 3...7)
+            let amt = ContractRules.clampedSmuggleUnits(
+                rolled: Int.random(in: 3...7),
+                unitMass: contraband.unitMass,
+                capacity: Player.hiddenCargoCapacity
+            )
             // Prefer law systems for risk
             let lawDest = ["Ironreach", "Kestrel", "Solara"].filter { $0 != system }.randomElement() ?? destSys
             let destStation = stationCatalog[lawDest]?.randomElement() ?? "Freeport 7"
